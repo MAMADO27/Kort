@@ -1,0 +1,10 @@
+node_modules
+.env
+# Prisma generated client (regenerated via `npx prisma generate`)
+generated/
+
+# AI coding-agent skill files Prisma auto-installs — not project-related
+.claude/
+.windsurf/
+.agents/
+skills-lock.json
