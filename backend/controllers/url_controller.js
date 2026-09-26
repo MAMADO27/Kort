@@ -1,4 +1,4 @@
-const { shortenUrl } = require('../services/url_service');
+const { shortenUrl, getOriginalUrl} = require('../services/url_service');
 const asyncHandler = require('express-async-handler');
 
 const createShortUrl = asyncHandler(async (req, res) => {
@@ -11,4 +11,10 @@ const createShortUrl = asyncHandler(async (req, res) => {
   });
 });
 
-module.exports = { createShortUrl };
+const redirectToOriginalUrl = asyncHandler(async (req, res) => {
+  const {code} = req.params; 
+  const urlEntry = await getOriginalUrl(code);
+  res.redirect(302,urlEntry.longUrl);
+});
+
+module.exports = { createShortUrl,redirectToOriginalUrl };

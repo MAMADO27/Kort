@@ -1,14 +1,18 @@
 const request = require('supertest');
 const express = require('express');
 
-jest.mock('../../services/url_service', () => ({shortenUrl: jest.fn(),}));
-const { shortenUrl } = require('../../services/url_service');
+jest.mock('../../services/url_service', () => ({
+  shortenUrl: jest.fn(),
+  getOriginalUrl: jest.fn(),
+}));
+const { shortenUrl, getOriginalUrl } = require('../../services/url_service');
+const { createShortUrl, redirectToOriginalUrl } = require('../../controllers/url_controller');
 const { validateShortUrl } = require('../../middleware/url validator');
-const { createShortUrl } = require('../../controllers/url_controller');
 
 const app = express();
 app.use(express.json());
 app.post('/api/shorten', validateShortUrl, createShortUrl);
+app.get('/:shortCode', redirectToOriginalUrl); 
 app.use((err, req, res, next) => {
   res.status(err.statusCode || 500).json({ error: err.message });
 });
@@ -48,5 +52,34 @@ describe('POST /api/shorten', () => {
       .send({ url: 'https://example.com', customAlias: 'taken' });
 
     expect(res.status).toBe(409);
+  });
+});
+
+describe('GET /:shortCode', () => {
+  it('redirects with 302 to the long URL', async () => {
+    getOriginalUrl.mockResolvedValue({ longUrl: 'https://example.com' });
+
+    const res = await request(app).get('/abc1234');
+
+    expect(res.status).toBe(302);
+    expect(res.headers.location).toBe('https://example.com');
+  });
+
+  it('returns 404 for an unknown code', async () => {
+    const err = new Error('Short URL not found');
+    err.statusCode = 404;
+    getOriginalUrl.mockRejectedValue(err);
+
+    const res = await request(app).get('/doesnotexist');
+    expect(res.status).toBe(404);
+  });
+
+  it('returns 410 for a disabled or expired link', async () => {
+    const err = new Error('This link has been disabled');
+    err.statusCode = 410;
+    getOriginalUrl.mockRejectedValue(err);
+
+    const res = await request(app).get('/abc1234');
+    expect(res.status).toBe(410);
   });
 });

@@ -1,5 +1,6 @@
 {
   "scripts": {
+    "start": "node -r tsx/cjs app.js",
     "test": "jest"
   },
   "dependencies": {
