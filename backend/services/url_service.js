@@ -1,0 +1,47 @@
+const { customAlphabet } = require('nanoid');
+const { createUrl, findByShortCode } = require('../modules/urls_model');
+
+const generateCode = customAlphabet(
+  'ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789',
+  7
+);
+
+const shortenUrl = async (longUrl, customAlias) => {
+  if (customAlias) {
+    const existing = await findByShortCode(customAlias);
+    if (existing) {
+      const err = new Error('Alias already taken');
+      err.statusCode = 409;
+      throw err;
+    }
+  }
+
+  let code = generateCode();
+  while (await findByShortCode(code)) {
+    code = generateCode();
+  }
+
+  return createUrl(longUrl, code, customAlias);
+};
+
+const getOriginalUrl =async (code)=>{
+  const urlEntry = await findByShortCode(code);
+  if (!urlEntry){
+    const err = new Error ('URL not found for the provided code ,check the valid code');
+    err.statusCode = 404;
+    throw err;
+  }
+  if(!urlEntry.isActive){
+    const err = new Error ('URL is inactive or has been disabled,please check the status of the URL');
+    err.statusCode = 410;
+    throw err;
+  }
+  if (urlEntry.expiresAt && new Date() > urlEntry.expiresAt){
+    const err = new Error ('URL has expired, please check the expiration date');
+    err.statusCode = 410;
+    throw err;
+  }
+  return urlEntry;
+}
+
+module.exports = { shortenUrl,getOriginalUrl };
