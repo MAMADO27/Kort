@@ -1,5 +1,7 @@
 const { customAlphabet } = require('nanoid');
 const { createUrl, findByShortCode } = require('../modules/urls_model');
+const { getCache, setCache } = require('../utils/redis_helper');
+const CACHE_TTL_SECONDS = 3600;
 
 const generateCode = customAlphabet(
   'ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789',
@@ -25,6 +27,8 @@ const shortenUrl = async (longUrl, customAlias) => {
 };
 
 const getOriginalUrl =async (code)=>{
+  const cached =await getCache(code);
+  if (cached) return cached;
   const urlEntry = await findByShortCode(code);
   if (!urlEntry){
     const err = new Error ('URL not found for the provided code ,check the valid code');
@@ -41,6 +45,7 @@ const getOriginalUrl =async (code)=>{
     err.statusCode = 410;
     throw err;
   }
+  await setCache(code,urlEntry, CACHE_TTL_SECONDS); // Cache for 1 hour
   return urlEntry;
 }
 

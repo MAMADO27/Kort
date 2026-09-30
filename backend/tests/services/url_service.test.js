@@ -1,6 +1,11 @@
 jest.mock('../../modules/urls_model', () => ({
   createUrl: jest.fn(),findByShortCode: jest.fn(),
 }));
+jest.mock('../../utils/redis_helper', () => ({
+  getCache: jest.fn(),
+  setCache: jest.fn(),
+}));
+const { getCache, setCache } = require('../../utils/redis_helper');
 const { createUrl, findByShortCode } = require('../../modules/urls_model');
 const { shortenUrl,getOriginalUrl } = require('../../services/url_service');
 
@@ -41,6 +46,10 @@ describe('shortenUrl', () => {
 });
 
 describe('getOriginalUrl', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
   it('returns the url when active and not expired', async () => {
     findByShortCode.mockResolvedValue({
       longUrl: 'https://example.com',
@@ -69,4 +78,12 @@ describe('getOriginalUrl', () => {
     });
     await expect(getOriginalUrl('abc1234')).rejects.toMatchObject({ statusCode: 410 });
   });
+  it('returns the cached value without querying the database', async () => {
+  getCache.mockResolvedValue({ longUrl: 'https://cached.com', isActive: true });
+
+  const result = await getOriginalUrl('abc1234');
+
+  expect(result.longUrl).toBe('https://cached.com');
+  expect(findByShortCode).not.toHaveBeenCalled(); // ده اللي بيثبت إن الكاش فعلاً وفّر رحلة الداتابيز
+});
 });

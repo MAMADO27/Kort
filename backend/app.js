@@ -3,6 +3,7 @@ const { connectDb } = require('./config/data_base');
 const { validateShortUrl } = require('./middleware/url validator');
 const { createShortUrl } = require('./controllers/url_controller');
 const { redirectToOriginalUrl } = require('./controllers/url_controller');
+const { connectRedis } = require('./config/redis_client');
 const app = express();
 app.use(express.json());
 
@@ -17,4 +18,7 @@ connectDb().then(() => {
   app.listen(process.env.PORT || 3000, () => {
     console.log(`Server running on port ${process.env.PORT || 3000}`);
   });
+});
+connectRedis().then(() => {
+  console.log('Connected to Redis');
 });
