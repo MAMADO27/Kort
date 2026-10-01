@@ -1,13 +1,17 @@
 jest.mock('../../modules/urls_model', () => ({
-  createUrl: jest.fn(),findByShortCode: jest.fn(),
+  createUrl: jest.fn(),
+  findByShortCode: jest.fn(),
+  updateUrl: jest.fn(),
+  deleteUrl: jest.fn(),
 }));
 jest.mock('../../utils/redis_helper', () => ({
   getCache: jest.fn(),
   setCache: jest.fn(),
+  deleteCache: jest.fn()
 }));
-const { getCache, setCache } = require('../../utils/redis_helper');
-const { createUrl, findByShortCode } = require('../../modules/urls_model');
-const { shortenUrl,getOriginalUrl } = require('../../services/url_service');
+const { getCache, setCache, deleteCache } = require('../../utils/redis_helper');
+const { createUrl, findByShortCode, updateUrl, deleteUrl } = require('../../modules/urls_model');
+const { shortenUrl, getOriginalUrl, updateShortUrl, deleteShortUrl } = require('../../services/url_service');
 
 describe('shortenUrl', () => {
   beforeEach(() => {
@@ -85,5 +89,35 @@ describe('getOriginalUrl', () => {
 
   expect(result.longUrl).toBe('https://cached.com');
   expect(findByShortCode).not.toHaveBeenCalled(); // ده اللي بيثبت إن الكاش فعلاً وفّر رحلة الداتابيز
+});
+
+describe('updateShortUrl', () => {
+  it('disables the url and clears its cache entry', async () => {
+    findByShortCode.mockResolvedValue({ shortCode: 'abc1234', isActive: true });
+    updateUrl.mockResolvedValue({ shortCode: 'abc1234', isActive: false });
+
+    const result = await updateShortUrl('abc1234');
+
+    expect(updateUrl).toHaveBeenCalledWith('abc1234');
+    expect(deleteCache).toHaveBeenCalledWith('abc1234');
+    expect(result.isActive).toBe(false);
+  });
+  it('throws 404 when the code does not exist', async () => {
+  findByShortCode.mockResolvedValue(null);
+
+  await expect(updateShortUrl('missing')).rejects.toMatchObject({ statusCode: 404 });
+  expect(updateUrl).not.toHaveBeenCalled();
+});
+});
+
+describe('deleteShortUrl', () => {
+  it('deletes the url and clears its cache entry', async () => {
+    deleteUrl.mockResolvedValue({ shortCode: 'abc1234' });
+
+    await deleteShortUrl('abc1234');
+
+    expect(deleteUrl).toHaveBeenCalledWith('abc1234');
+    expect(deleteCache).toHaveBeenCalledWith('abc1234');
+  });
 });
 });
