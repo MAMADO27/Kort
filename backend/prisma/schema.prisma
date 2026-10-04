@@ -19,4 +19,21 @@ model Url {
 
   @@index([shortCode])
   @@map("urls")
+  clicks Click[]
+}
+
+model Click{
+  id          Int       @id @default(autoincrement())
+  urlId       Int       @map("url_id")
+  url         Url       @relation(fields: [urlId], references: [id])
+  ip          String?
+  country     String?
+  city        String?
+  device      String?
+  browser     String?
+  os          String?
+  referrer    String?
+  createdAt   DateTime   @default(now()) @map("created_at")
+  @@index([urlId])
+  @@map("clicks")
 }

@@ -5,7 +5,11 @@ jest.mock('../../services/url_service', () => ({
   shortenUrl: jest.fn(),
   getOriginalUrl: jest.fn(),
 }));
+jest.mock('../../services/click_service', () => ({
+  recordClick: jest.fn().mockResolvedValue(undefined),
+}));
 const { shortenUrl, getOriginalUrl } = require('../../services/url_service');
+const { recordClick } = require('../../services/click_service');
 const { createShortUrl, redirectToOriginalUrl } = require('../../controllers/url_controller');
 const { validateShortUrl } = require('../../middleware/url validator');
 
@@ -57,12 +61,18 @@ describe('POST /api/shorten', () => {
 
 describe('GET /:shortCode', () => {
   it('redirects with 302 to the long URL', async () => {
-    getOriginalUrl.mockResolvedValue({ longUrl: 'https://example.com' });
+    getOriginalUrl.mockResolvedValue({ id: 42, longUrl: 'https://example.com' });
 
-    const res = await request(app).get('/abc1234');
+    const res = await request(app)
+      .get('/abc1234')
+      .set('User-Agent', 'jest-test-agent');
 
     expect(res.status).toBe(302);
     expect(res.headers.location).toBe('https://example.com');
+    expect(recordClick).toHaveBeenCalledWith(
+      42,
+      expect.objectContaining({ userAgent: expect.any(String) }),
+    );
   });
 
   it('returns 404 for an unknown code', async () => {

@@ -1,17 +1,22 @@
 {
   "scripts": {
     "start": "node -r tsx/cjs app.js",
-    "test": "jest"
+    "test": "jest",
+    "worker": "node -r tsx/cjs workers/click_worker.js"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.0",
     "@prisma/client": "^7.10.0",
+    "bullmq": "^6.3.11",
     "dotenv": "^17.2.2",
     "express": "^5.2.1",
     "express-async-handler": "^1.2.0",
+    "geoip-lite": "^2.0.3",
+    "ioredis": "^6.0.0",
     "nanoid": "^3.3.19",
     "pg": "^8.16.3",
-    "redis": "^6.2.1"
+    "redis": "^6.2.1",
+    "ua-parser-js": "^2.0.10"
   },
   "devDependencies": {
     "jest": "^30.5.2",

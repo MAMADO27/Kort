@@ -2,6 +2,10 @@ const { customAlphabet } = require('nanoid');
 const {createUrl,findByShortCode,updateUrl,deleteUrl} = require('../modules/urls_model');
 const { getCache, setCache,deleteCache } = require('../utils/redis_helper');
 const CACHE_TTL_SECONDS = 3600;
+const NEGATIVE_CACHE_TTL_SECONDS = 30;
+const NOT_FOUND_MARKER = '__NOT_FOUND__';
+
+const getTtlWithJitter = () => CACHE_TTL_SECONDS + Math.floor(Math.random() * 300);
 
 const generateCode = customAlphabet(
   'ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789',
@@ -28,9 +32,15 @@ const shortenUrl = async (longUrl, customAlias) => {
 
 const getOriginalUrl =async (code)=>{
   const cached =await getCache(code);
+  if(cached === NOT_FOUND_MARKER){
+    const err = new Error('Short URL not found');
+    err.statusCode = 404;
+    throw err;
+  }
   if (cached) return cached;
   const urlEntry = await findByShortCode(code);
   if (!urlEntry){
+    await setCache(code, NOT_FOUND_MARKER, NEGATIVE_CACHE_TTL_SECONDS);
     const err = new Error ('URL not found for the provided code ,check the valid code');
     err.statusCode = 404;
     throw err;
@@ -45,7 +55,7 @@ const getOriginalUrl =async (code)=>{
     err.statusCode = 410;
     throw err;
   }
-  await setCache(code,urlEntry, CACHE_TTL_SECONDS); // Cache for 1 hour
+  await setCache(code,urlEntry, getTtlWithJitter()); // Cache for 1 hour
   return urlEntry;
 }
 
