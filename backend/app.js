@@ -3,12 +3,15 @@ const { connectDb } = require('./config/data_base');
 const { validateShortUrl } = require('./middleware/url validator');
 const { createShortUrl } = require('./controllers/url_controller');
 const { redirectToOriginalUrl } = require('./controllers/url_controller');
+const { getUrlAnalytics } = require('./controllers/analytics_controller');
 const { connectRedis } = require('./config/redis_client');
+
 const app = express();
 app.use(express.json());
 
 app.post('/api/shorten', validateShortUrl, createShortUrl);
 app.get('/:shortCode', redirectToOriginalUrl);
+app.get('/api/analytics/:code', getUrlAnalytics);
 
 app.use((err, req, res, next) => {
   res.status(err.statusCode || 500).json({ error: err.message });
