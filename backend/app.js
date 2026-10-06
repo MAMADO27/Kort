@@ -5,11 +5,12 @@ const { createShortUrl } = require('./controllers/url_controller');
 const { redirectToOriginalUrl } = require('./controllers/url_controller');
 const { getUrlAnalytics } = require('./controllers/analytics_controller');
 const { connectRedis } = require('./config/redis_client');
+const { rateLimiter } = require('./middleware/rate_limiter');
 
 const app = express();
 app.use(express.json());
 
-app.post('/api/shorten', validateShortUrl, createShortUrl);
+app.post('/api/shorten',rateLimiter ,validateShortUrl, createShortUrl);
 app.get('/:shortCode', redirectToOriginalUrl);
 app.get('/api/analytics/:code', getUrlAnalytics);
 
