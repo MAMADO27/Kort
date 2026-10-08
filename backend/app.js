@@ -1,6 +1,6 @@
 const express = require('express');
 const { connectDb } = require('./config/data_base');
-const { validateShortUrl } = require('./middleware/url validator');
+const { validateShortUrl } = require('./middleware/url_validator');
 const { createShortUrl } = require('./controllers/url_controller');
 const { redirectToOriginalUrl } = require('./controllers/url_controller');
 const { getUrlAnalytics } = require('./controllers/analytics_controller');

@@ -11,7 +11,7 @@ jest.mock('../../services/click_service', () => ({
 const { shortenUrl, getOriginalUrl } = require('../../services/url_service');
 const { recordClick } = require('../../services/click_service');
 const { createShortUrl, redirectToOriginalUrl } = require('../../controllers/url_controller');
-const { validateShortUrl } = require('../../middleware/url validator');
+const { validateShortUrl } = require('../../middleware/url_validator');
 
 const app = express();
 app.use(express.json());
