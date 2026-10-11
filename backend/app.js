@@ -6,6 +6,8 @@ const { redirectToOriginalUrl } = require('./controllers/url_controller');
 const { getUrlAnalytics } = require('./controllers/analytics_controller');
 const { connectRedis } = require('./config/redis_client');
 const { rateLimiter } = require('./middleware/rate_limiter');
+const {createApiKeyRateLimiter,} = require('./middleware/api_key_rate_limiter');
+const {requireApiKey} = require('./middleware/api_key_auth');
 
 const app = express();
 app.use(express.json());
@@ -13,6 +15,10 @@ app.use(express.json());
 app.post('/api/shorten',rateLimiter ,validateShortUrl, createShortUrl);
 app.get('/:shortCode', redirectToOriginalUrl);
 app.get('/api/analytics/:code', getUrlAnalytics);
+app.get('/api/_apikey-check',rateLimiter,requireApiKey,
+  createApiKeyRateLimiter({ limit: 3, windowSeconds: 60 }),
+  (req, res) => res.json({ ok: true, key: req.apiKey })
+);
 
 app.use((err, req, res, next) => {
   res.status(err.statusCode || 500).json({ error: err.message });
