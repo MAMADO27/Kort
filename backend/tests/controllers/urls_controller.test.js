@@ -1,6 +1,9 @@
 const request = require('supertest');
 const express = require('express');
 
+const { ApiError } = require('../../errors/api_error');
+ApiError.badRequest = ApiError.badReq;
+
 jest.mock('../../services/url_service', () => ({
   shortenUrl: jest.fn(),
   getOriginalUrl: jest.fn(),
