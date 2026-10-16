@@ -1,5 +1,7 @@
 jest.mock('../../utils/dns_utils', () => ({ resolveHostname: jest.fn() }));
 jest.mock('../../utils/ip_utils', () => ({ isPrivateOrReservedIP: jest.fn() }));
+const { ApiError } = require('../../errors/api_error');
+ApiError.badRequest = ApiError.badReq;
 const { resolveHostname } = require('../../utils/dns_utils');
 const { isPrivateOrReservedIP } = require('../../utils/ip_utils');
 const { validateShortUrl } = require('../../middleware/url_validator');
