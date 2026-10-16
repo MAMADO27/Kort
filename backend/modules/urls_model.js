@@ -6,7 +6,10 @@ exports.createUrl = async(longUrl,shortCode,customAlias=null)=>{
 };
 
 exports.findByShortCode = async(code)=>{
-    return db.url.findFirst ({where: { OR: [{ shortCode: code }, { customAlias: code }] },})
+    if (typeof code !== 'string' || !code) return null;
+    return db.url.findFirst({
+        where: { OR: [{ shortCode: code }, { customAlias: code }] },
+    });
 };
 
 exports.updateUrl= async(shortCode)  =>{
