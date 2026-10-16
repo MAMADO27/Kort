@@ -1,11 +1,12 @@
 //create client & connect to redis
-
 const {createClient} = require('redis');
 
 const redisClient = createClient({
     //redis[s]://[[username][:password]@][host][:port][/db-number]
     url: process.env.REDIS_URL,
+    disableOfflineQueue: true,
 });
+redisClient.on('error', (err) => console.error('Redis client error:', err.message));
 
 const connectRedis = async () => {
     try{
