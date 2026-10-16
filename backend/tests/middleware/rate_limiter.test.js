@@ -30,4 +30,10 @@ describe('rateLimiter', () => {
     expect(res.set).toHaveBeenCalledWith('Retry-After', 5);
     expect(next).toHaveBeenCalledWith(expect.objectContaining({ statusCode: 429 }));
   });
+  it('lets the request through when Redis fails', async () => {
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    slidingWindowLogAllow.mockRejectedValue(new Error('Redis down'));
+    await rateLimiter(req, res, next);
+    expect(next).toHaveBeenCalledWith();
+  });
 });

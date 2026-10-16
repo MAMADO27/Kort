@@ -1,5 +1,6 @@
 const {redisClient} = require('../config/redis_client');
 const {slidingWindowLogAllow} = require('../utils/sliding_window_rate_limiter');
+const { ApiError } = require('../errors/api_error');
 
 const createApiKeyRateLimiter = ({limit, windowSeconds}) => async (req,res,next)=>{
     try{
@@ -11,9 +12,7 @@ const createApiKeyRateLimiter = ({limit, windowSeconds}) => async (req,res,next)
         );
         if(!allowed){
             res.set('Retry-After',Math.max(1,Math.ceil(retryAfterMs/1000)));
-            const err=new Error('Too many requests, please try again later.');
-            err.statusCode=429;
-            return next(err);
+            return next(ApiError.tooManyRequests('API key rate limit exceeded'));
         }
         next();
     }catch(err){
