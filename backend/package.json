@@ -1,6 +1,6 @@
 {
   "scripts": {
-    "start": "node -r tsx/cjs app.js",
+    "start": "node -r tsx/cjs server.js",
     "test": "jest",
     "worker": "node -r tsx/cjs workers/click_worker.js"
   },
