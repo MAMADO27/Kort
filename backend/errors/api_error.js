@@ -22,6 +22,9 @@ class ApiError extends Error{
     static tooManyRequests(message) {
         return new ApiError(429, message);
     }
+    static urlsNotValid(message){
+        return new ApiError(400,message);
+    }
 
 }
 module.exports={ApiError};

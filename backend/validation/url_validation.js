@@ -5,6 +5,7 @@ const {ApiError}=require('../errors/api_error');
 const MAX_URL_LENGTH = Number(process.env.MAX_URL_LENGTH) || 2048;
 const ALLOWED_PROTOCOLS = new Set(['http', 'https']);
 const ALIAS_REGEX = /^[a-zA-Z0-9_-]{3,30}$/;
+const MAX_BULK_URLS = Number(process.env.MAX_BULK_URLS) || 500;
 
 const parseUrl = (value) => {
     try {
@@ -67,5 +68,13 @@ const checkAlias = (alias) => {
     }
 };
 
+const validateBulkUrl =(urls)=>{
+    if (!Array.isArray(urls) || urls.length === 0) {
+        throw ApiError.badReq('urls must be a non-empty array');
+    }
+    if (urls.length > MAX_BULK_URLS) {
+        throw ApiError.badReq(`urls must contain at most ${MAX_BULK_URLS} items`);
+    }
+};
 
-module.exports = { checkUrl, checkAlias};
+module.exports = { checkUrl, checkAlias,validateBulkUrl};

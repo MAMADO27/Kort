@@ -17,10 +17,16 @@ exports.updateUrl= async(shortCode)  =>{
         where: { shortCode },
         data: { isActive: false },
     });
-}
+};
 
 exports.deleteUrl = async (shortCode) =>{
     return db.url.delete({
         where: {shortCode}
     });
-}
+};
+
+exports.createBulkUrl= async(rows)=>{
+    return db.url.createManyAndReturn({
+        data:rows ,skipDuplicates:true,
+    });
+};
