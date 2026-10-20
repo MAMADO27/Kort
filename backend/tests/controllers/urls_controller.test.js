@@ -2,7 +2,7 @@ const request = require('supertest');
 const express = require('express');
 
 const { ApiError } = require('../../errors/api_error');
-ApiError.badRequest = ApiError.badReq;
+ApiError.badReq = ApiError.badReq;
 
 jest.mock('../../services/url_service', () => ({
   shortenUrl: jest.fn(),
@@ -11,14 +11,17 @@ jest.mock('../../services/url_service', () => ({
 jest.mock('../../services/click_service', () => ({
   recordClick: jest.fn().mockResolvedValue(undefined),
 }));
+jest.mock('../../services/bulk_services', () => ({ bulkShorten: jest.fn() }));
+const { bulkShorten } = require('../../services/bulk_services');
 const { shortenUrl, getOriginalUrl } = require('../../services/url_service');
 const { recordClick } = require('../../services/click_service');
-const { createShortUrl, redirectToOriginalUrl } = require('../../controllers/url_controller');
-const { validateShortUrl } = require('../../middleware/url_validator');
+const { createShortUrl, redirectToOriginalUrl,createBulkUrl } = require('../../controllers/url_controller');
+const { validateShortUrl,validateBulkMiddleware } = require('../../middleware/url_validator');
 
 const app = express();
 app.use(express.json());
 app.post('/api/shorten', validateShortUrl, createShortUrl);
+app.post('/api/shorten/bulk', validateBulkMiddleware, createBulkUrl);
 app.get('/:shortCode', redirectToOriginalUrl); 
 app.use((err, req, res, next) => {
   res.status(err.statusCode || 500).json({ error: err.message });
@@ -94,5 +97,51 @@ describe('GET /:shortCode', () => {
 
     const res = await request(app).get('/abc1234');
     expect(res.status).toBe(410);
+  });
+});
+
+describe('POST /api/shorten/bulk', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    process.env.BASE_URL = 'http://localhost:3000';
+  });
+
+  it('returns 201 with per-item results and counts', async () => {
+    bulkShorten.mockResolvedValue([
+      { index: 0, status: 'created', code: 'abc1234' },
+      { index: 1, status: 'failed', error: 'Invalid URL format' },
+    ]);
+
+    const res = await request(app)
+      .post('/api/shorten/bulk')
+      .send({ urls: ['https://a.com', 'bad'] });
+
+    expect(bulkShorten).toHaveBeenCalledWith(['https://a.com', 'bad']);
+    expect(res.status).toBe(201);
+    expect(res.body).toEqual({
+      created: 1,
+      failed: 1,
+      result: [
+        { index: 0, status: 'created', code: 'abc1234' },
+        { index: 1, status: 'failed', error: 'Invalid URL format' },
+      ],
+       total: 2,
+    });
+  });
+
+  it('returns 400 when nothing could be created', async () => {
+    bulkShorten.mockResolvedValue([{ index: 0, status: 'failed', error: 'Invalid URL format' }]);
+
+    const res = await request(app).post('/api/shorten/bulk').send({ urls: ['bad'] });
+
+    expect(res.status).toBe(400);
+    expect(res.body.created).toBe(0);
+  });
+
+  it('rejects a missing urls array before reaching the service', async () => {
+    const res = await request(app).post('/api/shorten/bulk').send({});
+
+    expect(res.status).toBe(400);
+    expect(bulkShorten).not.toHaveBeenCalled();
   });
 });

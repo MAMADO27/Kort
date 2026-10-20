@@ -1,6 +1,7 @@
 const { shortenUrl, getOriginalUrl} = require('../services/url_service');
 const asyncHandler = require('express-async-handler');
-const {recordClick} = require('../services/click_service')
+const {recordClick} = require('../services/click_service');
+const { bulkShorten } = require ('../services/bulk_services');
 
 const createShortUrl = asyncHandler(async (req, res) => {
   const { url, customAlias } = req.body;
@@ -21,4 +22,15 @@ const redirectToOriginalUrl = asyncHandler(async (req, res) => {
   res.redirect(302,urlEntry.longUrl);
 });
 
-module.exports = { createShortUrl,redirectToOriginalUrl };
+const createBulkUrl= asyncHandler(async(req,res)=>{
+  const result = await bulkShorten(req.body.urls);
+  const items=result.map((item)=>
+    item.status==='crated'?{...item,shortCode:`${process.env.BASE_URL}/${item.code}`}: item
+  );
+  const created = items.filter((item) => item.status === 'created').length;
+  res.status(created >0? 201 :400).json({
+    total:items.length,created,failed: items.length - created,result:items,
+  });
+});
+
+module.exports = { createShortUrl,redirectToOriginalUrl,createBulkUrl };
