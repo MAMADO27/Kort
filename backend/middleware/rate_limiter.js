@@ -4,17 +4,20 @@ const WINDOW_SECONDS = 60;
 const MAX_REQUESTS = 100;
 const { ApiError } = require('../errors/api_error');
 
-exports.rateLimiter = async (req, res ,next)=>{
-    const key = `rate_limit:${req.ip}`;
-    try{
-        const { allowed, retryAfterMs } = await slidingWindowLogAllow(redisClient, key, MAX_REQUESTS, WINDOW_SECONDS);
-        if(!allowed){
-            res.set('Retry-After', Math.max(1, Math.ceil(retryAfterMs / 1000)));
-            return next(ApiError.tooManyRequests('Too many requests, please try again later.'));
-        }
-        next();
-    }catch(err){
-        console.error('Rate limiter failed, allowing request:', err.message);
-        next();
+const createRateLimiter = ({ name, limit, windowSeconds }) => async (req, res, next) => {
+    let result;
+    try {
+        result = await slidingWindowLogAllow(redisClient, `${name}:${req.ip}`, limit, windowSeconds);
+    }catch(err) {
+        console.error('Rate limiter failed, letting the request through:', err.message);
+        return next();
     }
+    if (!result.allowed) {
+        res.set('Retry-After', Math.max(1, Math.ceil(result.retryAfterMs / 1000)));
+        return next(ApiError.tooManyRequests('Too many requests, please try again later'));
+    }
+    next();
 };
+
+exports.rateLimiter = createRateLimiter({ name: 'rate_limit', limit: MAX_REQUESTS, windowSeconds: WINDOW_SECONDS });
+exports.authRateLimiter = createRateLimiter({ name: 'rate_limit:auth', limit: 5, windowSeconds: 60 });

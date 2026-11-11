@@ -25,6 +25,12 @@ class ApiError extends Error{
     static urlsNotValid(message){
         return new ApiError(400,message);
     }
+    static forbidden(message) {
+        return new ApiError(403, message);
+    }
+    static isUsableToken(message) {
+        return new ApiError(400, message);
+    }
 
 }
 module.exports={ApiError};
