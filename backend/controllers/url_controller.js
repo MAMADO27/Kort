@@ -5,7 +5,7 @@ const { bulkShorten } = require ('../services/bulk_services');
 
 const createShortUrl = asyncHandler(async (req, res) => {
   const { url, customAlias } = req.body;
-  const record = await shortenUrl(url, customAlias);
+  const record = await shortenUrl(url, customAlias, req.user?.id);
 
   res.status(201).json({
     shortUrl: `${process.env.BASE_URL}/${record.shortCode}`,
