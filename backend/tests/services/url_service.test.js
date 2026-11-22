@@ -33,8 +33,8 @@ describe('shortenUrl', () => {
     createUrl.mockResolvedValue({ shortCode: 'abc1234' });
 
     const result = await shortenUrl('https://example.com');
-
-    expect(createUrl).toHaveBeenCalledWith('https://example.com', 'abc1234', undefined);
+    expect(createUrl).toHaveBeenCalledWith({
+      longUrl: 'https://example.com',shortCode: 'abc1234',customAlias: undefined,userId: undefined,});
     expect(result.shortCode).toBe('abc1234');
   });
 
@@ -57,6 +57,13 @@ describe('shortenUrl', () => {
 
     expect(clearCachedUrl).toHaveBeenCalledWith(created);
   });
+  it('stores the owner when a user id is given', async () => {
+    findByShortCode.mockResolvedValue(null);
+    createUniqueCode.mockResolvedValue('abc1234');
+    createUrl.mockResolvedValue({ shortCode: 'abc1234' });
+    await shortenUrl('https://example.com', undefined, 'u1');
+    expect(createUrl).toHaveBeenCalledWith(expect.objectContaining({ userId: 'u1' }));
+});
 });
 
 describe('getOriginalUrl', () => {

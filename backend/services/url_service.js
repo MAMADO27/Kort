@@ -9,13 +9,13 @@ const findOrFail = async (code) => {
   return urlEntry;
 };
 
-const shortenUrl = async (longUrl, customAlias) => {
+const shortenUrl = async (longUrl, customAlias,userId) => {
   if (customAlias && (await findByShortCode(customAlias))) {
     throw ApiError.conflict('Alias already taken');
   }
 
   const code = await createUniqueCode();
-  const urlEntry = await createUrl(longUrl, code, customAlias);
+  const urlEntry = await createUrl({longUrl,shortCode: code,customAlias,userId});
   await clearCachedUrl(urlEntry); 
   return urlEntry;
 };

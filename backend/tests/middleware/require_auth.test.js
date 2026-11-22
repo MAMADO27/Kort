@@ -5,7 +5,7 @@ jest.mock('../../cache/token_cache', () => ({
 }));
 const { verifyToken } = require('../../utils/jwt');
 const { isTokenRevoked, getTokenCutoff } = require('../../cache/token_cache');
-const { requireAuth, optionalAuth } = require('../../middleware/require_auth');
+const { requireAuth, optionalAuth,authIfExists } = require('../../middleware/require_auth');
 
 const payload = { sub: 'u1', jti: 'j1', iat: 1000, exp: 2000 };
 
@@ -147,5 +147,31 @@ describe('optionalAuth', () => {
     const { next } = await run(optionalAuth, 'Bearer t');
 
     expect(next).toHaveBeenCalledWith(broken);
+  });
+});
+
+describe('authIfExists', () => {
+  it('continues as a guest without verifying anything when there is no header', async () => {
+    const { req, next } = await run(authIfExists, undefined);
+
+    expect(req.user).toBeUndefined();
+    expect(verifyToken).not.toHaveBeenCalled();
+    expect(next).toHaveBeenCalledWith();
+  });
+
+  it('sets the user for a valid token', async () => {
+    const { req, next } = await run(authIfExists, 'Bearer good');
+
+    expect(req.user).toEqual({ id: 'u1', jti: 'j1', exp: 2000 });
+    expect(next).toHaveBeenCalledWith();
+  });
+
+  it('rejects a present but invalid token instead of treating it as a guest', async () => {
+    verifyToken.mockImplementation(() => {
+      throw jwtError('TokenExpiredError');
+    });
+
+    const { next } = await run(authIfExists, 'Bearer old');
+    expect(next).toHaveBeenCalledWith(expect.objectContaining({ statusCode: 401 }));
   });
 });

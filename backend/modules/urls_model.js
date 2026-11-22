@@ -1,7 +1,7 @@
 const { db } = require('../config/data_base');
-exports.createUrl = async(longUrl,shortCode,customAlias=null)=>{
+exports.createUrl = async({longUrl,shortCode,customAlias,userId})=>{
     return db.url.create({
-        data:{longUrl,shortCode,customAlias},
+        data:{longUrl,shortCode,customAlias,userId},
     });
 };
 

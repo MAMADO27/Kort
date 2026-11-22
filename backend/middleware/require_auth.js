@@ -59,4 +59,8 @@ const optionalAuth = asyncHandler(async (req, res, next) => {
     next();
 });
 
-module.exports = { requireAuth,optionalAuth};
+const authIfExists =(req, res, next) => req.headers.authorization ? requireAuth(req, res, next) : next();
+    
+
+
+module.exports = { requireAuth,optionalAuth,authIfExists};
