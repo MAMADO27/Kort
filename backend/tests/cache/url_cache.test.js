@@ -1,9 +1,9 @@
-jest.mock('../../utils/redis_helper', () => ({
+jest.mock('../../cache/redis_helper', () => ({
   getCache: jest.fn(),
   setCache: jest.fn(),
   deleteCache: jest.fn(),
 }));
-const { getCache, setCache, deleteCache } = require('../../utils/redis_helper');
+const { getCache, setCache, deleteCache } = require('../../cache/redis_helper');
 const { getCachedUrl, cacheUrl, cacheMissing, clearCachedUrl } = require('../../cache/url_cache');
 
 describe('url cache', () => {

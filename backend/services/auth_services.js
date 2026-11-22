@@ -1,10 +1,11 @@
 const { randomUUID } = require('crypto');
 const { ApiError } = require('../errors/api_error');
 const {createUser,findByEmail}= require('../modules/user_model');
-const {createRefreshToken,findRefreshToken,rotateRefreshToken,revokeRefreshToken,revokeFamily}= require('../modules/refresh_token_model');
+const {createRefreshToken,findRefreshToken,rotateRefreshToken,revokeRefreshToken,revokeFamily,revokeAllForUser}= require('../modules/refresh_token_model');
 const {hashPassword,verifyPassword}= require('../utils/password_hash');
-const {signToken}= require('../utils/jwt');
+const {signToken,getAccessTTL}= require('../utils/jwt');
 const {generateRefreshToken,hashRefreshToken,getRefreshTime}= require('../utils/refresh_token');
+const {revokeToken,setTokenCutoff}= require('../cache/token_cache');
 
 const MAX_REFRESH_TOKENS = Number(process.env.MAX_REFRESH_TOKENS) || 200;
 
@@ -79,9 +80,13 @@ const refresh = async (rowToken)=>{
     return { accessToken: signToken(record.userId), refreshToken: next };
 }
 
-const logout = async (rawToken) => {
-    if (!isUsableToken(rawToken)) return;
-    await revokeRefreshToken(hashRefreshToken(rawToken));
+const logout = async (rawToken, accessPayload) => {
+    if (isUsableToken(rawToken)) await revokeRefreshToken(hashRefreshToken(rawToken));
+    if (accessPayload) await revokeToken(accessPayload.jti, accessPayload.exp);
+};
+const logoutAll = async (userId) => {
+    await revokeAllForUser(userId);
+    await setTokenCutoff(userId, getAccessTTL());
 };
 
-module.exports={login,register,refresh,logout};
+module.exports={login,register,refresh,logout,logoutAll};

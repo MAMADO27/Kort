@@ -1,4 +1,4 @@
-const { getCache, setCache, deleteCache } = require('../utils/redis_helper');
+const { getCache, setCache, deleteCache } = require('./redis_helper');
 const URL_TTL_SECONDS = 3600;
 const MISSING_TTL_SECONDS = 30;
 const MISSING_MARKER = '__NOT_FOUND__';

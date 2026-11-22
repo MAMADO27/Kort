@@ -7,4 +7,6 @@ exports.createUser = async({name,email,passwordHash})=>{
     })
 };
 
+exports.findById=async(id)=>db.user.findUnique({where:{id}});
+
 exports.findByEmail = async (email)=>db.user.findUnique({where:{email}});

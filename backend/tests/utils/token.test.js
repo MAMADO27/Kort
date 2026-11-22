@@ -1,4 +1,4 @@
-const { signToken, verifyToken } = require('../../utils/jwt');
+const { signToken, verifyToken,getAccessTTL } = require('../../utils/jwt');
 
 const SECRET = 'x'.repeat(32);
 
@@ -52,4 +52,17 @@ describe('token utils', () => {
 
     expect(() => signToken('user-1')).toThrow();
   });
+  it('gives every token a unique jti', () => {
+    const a = verifyToken(signToken('user-1'));
+    const b = verifyToken(signToken('user-1'));
+    expect(a.jti).toBeDefined();
+    expect(a.jti).not.toBe(b.jti);
+});
+
+it('reads the access token lifetime from the env, 900 seconds by default', () => {
+  delete process.env.ACCESS_TOKEN_SECONDS;
+  expect(getAccessTTL()).toBe(900);
+  process.env.ACCESS_TOKEN_SECONDS = '60';
+  expect(getAccessTTL()).toBe(60);
+});
 });
