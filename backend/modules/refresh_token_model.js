@@ -26,3 +26,8 @@ exports.revokeFamily  = async(familyId)=>db.refreshToken.updateMany({
     where: { familyId, revokedAt: null },
     data: { revokedAt: new Date() },
 });
+
+exports.revokeAllForUser=async(userId)=>db.refreshToken.updateMany({
+    where: { userId, revokedAt: null },
+    data: { revokedAt: new Date() }
+});

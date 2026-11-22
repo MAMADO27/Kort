@@ -1,5 +1,5 @@
 const asyncHandler =require('express-async-handler');
-const {login,register,refresh,logout}= require('../services/auth_services');
+const {login,register,refresh,logout,logoutAll}= require('../services/auth_services');
 const {setRefreshCookie, clearRefreshCookie, readRefreshCookie}=require('../utils/refresh_cookie');
 
 const sendSession=(res,status,{ user, accessToken, refreshToken })=>{
@@ -24,9 +24,15 @@ const refreshSession = asyncHandler(async (req, res) => {
 });
 
 const logoutUser = asyncHandler(async (req, res) => {
-    await logout(readRefreshCookie(req));
+    await logout(readRefreshCookie(req), req.user);
     clearRefreshCookie(res);
     res.status(204).end();
 });
 
-module.exports = { registerUser, loginUser, refreshSession, logoutUser };
+const logoutAllUser = asyncHandler(async (req, res) => {
+    await logoutAll(req.user.id);
+    clearRefreshCookie(res);
+    res.status(204).end();
+});
+
+module.exports = { registerUser, loginUser, refreshSession, logoutUser,logoutAllUser };
