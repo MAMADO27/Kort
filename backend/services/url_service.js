@@ -1,6 +1,7 @@
-const { createUrl, findByShortCode, updateUrl, deleteUrl } = require('../modules/urls_model');
+const { createUrl, findByShortCode, updateUrl, deleteUrl,findByUserId } = require('../modules/urls_model');
 const { createUniqueCode } = require('./code_service');
 const { getCachedUrl, cacheUrl, cacheMissing, clearCachedUrl } = require('../cache/url_cache');
+const { encodeCursor, decodeCursor } = require('../utils/cursor');
 const { ApiError } = require('../errors/api_error');
 
 const findOrFail = async (code) => {
@@ -51,4 +52,13 @@ const deleteShortUrl = async (code) => {
   await clearCachedUrl(urlEntry);
 };
 
-module.exports = { shortenUrl, getOriginalUrl, updateShortUrl, deleteShortUrl };
+const getUserUrls = async (userId, {limit, cursor}) => {
+  const cursorId = cursor === undefined ? undefined : decodeCursor(cursor);
+  if (cursor !== undefined && cursorId === null) throw ApiError.badReq('cursor is not valid');
+  const rows = await findByUserId(userId, { limit, cursorId });
+  const hasMore = rows.length > limit;
+  const items = hasMore ? rows.slice(0, limit) : rows;
+  return { items, nextCursor: hasMore ? encodeCursor(items[items.length - 1].id) : null };
+};
+
+module.exports = { shortenUrl, getOriginalUrl, updateShortUrl, deleteShortUrl,getUserUrls };

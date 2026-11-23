@@ -1,11 +1,12 @@
 const { ApiError } = require('../errors/api_error');
 
-const validate = (schema) => (req, res, next) => {
-    const result = schema.safeParse(req.body ?? {});
+const validate = (schema,source='body') => (req, res, next) => {
+    const result = schema.safeParse(req[source] ?? {});
     if (!result.success) {
         return next(ApiError.badReq(result.error.issues[0].message));
     }
-    req.body = result.data;
+    if (source === 'body') req.body = result.data;
+    else req.valid = { ...req.valid, [source]: result.data };
 
     next();
 };

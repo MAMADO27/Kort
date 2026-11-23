@@ -6,13 +6,16 @@ const {requireAuth,authIfExists}= require('../middleware/require_auth');
 const { createApiKeyRateLimiter } = require('../middleware/api_key_rate_limiter');
 const { validateShortUrl,validateBulkMiddleware } = require('../middleware/url_validator');
 const { smallJson,bigJson} = require('../middleware/body_parser');
-const { createShortUrl, redirectToOriginalUrl,createBulkUrl } = require('../controllers/url_controller');
+const { createShortUrl, redirectToOriginalUrl,createBulkUrl,listMyUrls } = require('../controllers/url_controller');
+const validate = require('../middleware/validate');
+const { listQuerySchema } = require('../validation/url_schemas');
 
 router.post('/api/shorten', rateLimiter,smallJson,authIfExists ,validateShortUrl, createShortUrl);
 router.post(
   '/api/shorten/bulk',rateLimiter,
   requireApiKey,createApiKeyRateLimiter({ limit: 10, windowSeconds: 60 }),bigJson,validateBulkMiddleware,createBulkUrl
 );
+router.get('/api/urls', rateLimiter, requireAuth, validate(listQuerySchema, 'query'), listMyUrls);
 router.get('/:code', rateLimiter, redirectToOriginalUrl);
 
 module.exports=router;

@@ -30,3 +30,10 @@ exports.createBulkUrl= async(rows)=>{
         data:rows ,skipDuplicates:true,
     });
 };
+
+exports.findByUserId = async(userId,{limit,cursorId})=>{ return db.url.findMany({
+    where: { userId, ...(cursorId ? { id: { lt: cursorId } } : {}) },
+    orderBy: { id: 'desc' },
+    take: limit + 1,
+    include: { _count: { select: { clicks: true } } },
+})};
