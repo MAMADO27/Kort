@@ -3,6 +3,7 @@ jest.mock('../../modules/urls_model', () => ({
   findByShortCode: jest.fn(),
   updateUrl: jest.fn(),
   deleteUrl: jest.fn(),
+  findByUserId: jest.fn(),
 }));
 jest.mock('../../cache/url_cache', () => ({
   getCachedUrl: jest.fn(),
@@ -11,14 +12,15 @@ jest.mock('../../cache/url_cache', () => ({
   clearCachedUrl: jest.fn(),
 }));
 jest.mock('../../services/code_service', () => ({ createUniqueCode: jest.fn() }));
-const { createUrl, findByShortCode, updateUrl, deleteUrl } = require('../../modules/urls_model');
+const { createUrl, findByShortCode, updateUrl, deleteUrl,findByUserId} = require('../../modules/urls_model');
 const { getCachedUrl, cacheUrl, cacheMissing, clearCachedUrl } = require('../../cache/url_cache');
 const { createUniqueCode } = require('../../services/code_service');
+const{ encodeCursor, decodeCursor } = require('../../utils/cursor');
 const {
   shortenUrl,
   getOriginalUrl,
   updateShortUrl,
-  deleteShortUrl,
+  deleteShortUrl,getUserUrls
 } = require('../../services/url_service');
 
 beforeEach(() => {
@@ -158,4 +160,42 @@ describe('deleteShortUrl', () => {
     expect(deleteUrl).toHaveBeenCalledWith('abc1234');
     expect(clearCachedUrl).toHaveBeenCalledWith(entry);
   });
+});
+
+describe('getUserUrls', () => {
+  const row = (id) => ({ id, shortCode: `code${id}` });
+
+  it('asks only for the given user and returns a next cursor when there are more rows', async () => {
+    findByUserId.mockResolvedValue([row(9), row(8), row(7)]); // limit 2 plus one extra
+
+    const result = await getUserUrls('u1', { limit: 2 });
+
+    expect(findByUserId).toHaveBeenCalledWith('u1', { limit: 2, cursorId: undefined });
+    expect(result.items.map((r) => r.id)).toEqual([9, 8]);
+    expect(result.nextCursor).toBe(encodeCursor(8));
+  });
+
+  it('has no next cursor on the last page', async () => {
+    findByUserId.mockResolvedValue([row(2), row(1)]);
+
+    const result = await getUserUrls('u1', { limit: 2 });
+
+    expect(result.items).toHaveLength(2);
+    expect(result.nextCursor).toBeNull();
+  });
+
+  it('decodes the cursor before querying', async () => {
+    findByUserId.mockResolvedValue([]);
+
+    await getUserUrls('u1', { limit: 10, cursor: encodeCursor(8) });
+
+    expect(findByUserId).toHaveBeenCalledWith('u1', { limit: 10, cursorId: 8 });
+  });
+
+  it.each(['LTE', 'OTk5OTk5OTk5OTk5', '!!!'])('rejects the invalid cursor %p without querying',
+    async (cursor) => {
+      await expect(getUserUrls('u1', { limit: 10, cursor })).rejects.toMatchObject({ statusCode: 400 });
+      expect(findByUserId).not.toHaveBeenCalled();
+    }
+  );
 });

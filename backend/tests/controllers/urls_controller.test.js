@@ -7,15 +7,16 @@ ApiError.badReq = ApiError.badReq;
 jest.mock('../../services/url_service', () => ({
   shortenUrl: jest.fn(),
   getOriginalUrl: jest.fn(),
+  getUserUrls: jest.fn(),
 }));
 jest.mock('../../services/click_service', () => ({
   recordClick: jest.fn().mockResolvedValue(undefined),
 }));
 jest.mock('../../services/bulk_services', () => ({ bulkShorten: jest.fn() }));
 const { bulkShorten } = require('../../services/bulk_services');
-const { shortenUrl, getOriginalUrl } = require('../../services/url_service');
+const { shortenUrl, getOriginalUrl, getUserUrls } = require('../../services/url_service');
 const { recordClick } = require('../../services/click_service');
-const { createShortUrl, redirectToOriginalUrl,createBulkUrl } = require('../../controllers/url_controller');
+const { createShortUrl, redirectToOriginalUrl,createBulkUrl,listMyUrls } = require('../../controllers/url_controller');
 const { validateShortUrl,validateBulkMiddleware } = require('../../middleware/url_validator');
 
 const app = express();
@@ -143,5 +144,44 @@ describe('POST /api/shorten/bulk', () => {
 
     expect(res.status).toBe(400);
     expect(bulkShorten).not.toHaveBeenCalled();
+  });
+});
+
+describe('getUserUrls', () => {
+  it('maps rows to the public shape and hides internal fields', async () => {
+    process.env.BASE_URL = 'http://localhost:3000';
+    getUserUrls.mockResolvedValue({
+      items: [
+        {
+          id: 5,
+          shortCode: 'abc1234',
+          customAlias: 'promo',
+          longUrl: 'https://a.com',
+          isActive: true,
+          expiresAt: null,
+          createdAt: new Date(0),
+          userId: 'u1',
+          _count: { clicks: 3 },
+        },
+      ],
+      nextCursor: 'next',
+    });
+    const req = { user: { id: 'u1' }, valid: { query: { limit: 20 } } };
+    const res = { status: jest.fn().mockReturnThis(), json: jest.fn() };
+
+    await listMyUrls(req, res, jest.fn());
+    expect(getUserUrls).toHaveBeenCalledWith('u1', { limit: 20 });
+    const body = res.json.mock.calls[0][0];
+    expect(body.nextCursor).toBe('next');
+    expect(body.items[0]).toEqual({
+      code: 'abc1234',
+      customAlias: 'promo',
+      shortUrl: 'http://localhost:3000/promo',
+      longUrl: 'https://a.com',
+      isActive: true,
+      expiresAt: null,
+      createdAt: new Date(0),
+      clickCount: 3,
+    });
   });
 });

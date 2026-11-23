@@ -1,7 +1,8 @@
-const { shortenUrl, getOriginalUrl} = require('../services/url_service');
+const { shortenUrl, getOriginalUrl,getUserUrls} = require('../services/url_service');
 const asyncHandler = require('express-async-handler');
 const {recordClick} = require('../services/click_service');
 const { bulkShorten } = require ('../services/bulk_services');
+const { toPublicUrl } = require('../mapper/url_mapper');
 
 const createShortUrl = asyncHandler(async (req, res) => {
   const { url, customAlias } = req.body;
@@ -33,4 +34,11 @@ const createBulkUrl= asyncHandler(async(req,res)=>{
   });
 });
 
-module.exports = { createShortUrl,redirectToOriginalUrl,createBulkUrl };
+const listMyUrls = asyncHandler(async (req, res) => {
+  const { items, nextCursor } = await getUserUrls(req.user.id,req.valid.query);
+  res.status(200).json({
+    items: items.map((url) => toPublicUrl(url, process.env.BASE_URL)),nextCursor,
+  });
+});
+
+module.exports = { createShortUrl,redirectToOriginalUrl,createBulkUrl,listMyUrls };
