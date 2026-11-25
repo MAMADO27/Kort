@@ -31,6 +31,9 @@ class ApiError extends Error{
     static isUsableToken(message) {
         return new ApiError(400, message);
     }
+    static unprocessable(message) {
+        return new ApiError(422, message);
+    }
 
 }
 module.exports={ApiError};
