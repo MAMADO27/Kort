@@ -8,15 +8,17 @@ jest.mock('../../services/url_service', () => ({
   shortenUrl: jest.fn(),
   getOriginalUrl: jest.fn(),
   getUserUrls: jest.fn(),
+  updateShortUrl: jest.fn(),
+  deleteShortUrl: jest.fn(),
 }));
 jest.mock('../../services/click_service', () => ({
   recordClick: jest.fn().mockResolvedValue(undefined),
 }));
 jest.mock('../../services/bulk_services', () => ({ bulkShorten: jest.fn() }));
 const { bulkShorten } = require('../../services/bulk_services');
-const { shortenUrl, getOriginalUrl, getUserUrls } = require('../../services/url_service');
+const { shortenUrl, getOriginalUrl, getUserUrls,updateShortUrl,deleteShortUrl } = require('../../services/url_service');
 const { recordClick } = require('../../services/click_service');
-const { createShortUrl, redirectToOriginalUrl,createBulkUrl,listMyUrls } = require('../../controllers/url_controller');
+const { createShortUrl, redirectToOriginalUrl,createBulkUrl,listMyUrls,updateUrl,deleteUrl  } = require('../../controllers/url_controller');
 const { validateShortUrl,validateBulkMiddleware } = require('../../middleware/url_validator');
 
 const app = express();
@@ -183,5 +185,43 @@ describe('getUserUrls', () => {
       createdAt: new Date(0),
       clickCount: 3,
     });
+  });
+});
+
+describe('updateUrl and deleteUrl', () => {
+  it('updateUrl passes the user, the code and the cleaned body, and returns the public shape', async () => {
+    updateShortUrl.mockResolvedValue({
+      id: 5,
+      shortCode: 'abc1234',
+      customAlias: null,
+      longUrl: 'https://a.com',
+      isActive: false,
+      expiresAt: null,
+      createdAt: new Date(0),
+      userId: 'u1',
+      _count: { clicks: 2 },
+    });
+    const req = { user: { id: 'u1' }, valid: { params: { code: 'abc1234' } }, body: { isActive: false } };
+    const res = { status: jest.fn().mockReturnThis(), json: jest.fn() };
+
+    await updateUrl(req, res, jest.fn());
+
+    expect(updateShortUrl).toHaveBeenCalledWith('u1', 'abc1234', { isActive: false });
+    expect(res.status).toHaveBeenCalledWith(200);
+    const body = res.json.mock.calls[0][0];
+    expect(body).not.toHaveProperty('id');
+    expect(body).not.toHaveProperty('userId');
+    expect(body.clickCount).toBe(2);
+  });
+
+  it('deleteUrl answers 204', async () => {
+    const req = { user: { id: 'u1' }, valid: { params: { code: 'abc1234' } } };
+    const res = { status: jest.fn().mockReturnThis(), end: jest.fn() };
+
+    await deleteUrl(req, res, jest.fn());
+
+    expect(deleteShortUrl).toHaveBeenCalledWith('u1', 'abc1234');
+    expect(res.status).toHaveBeenCalledWith(204);
+    expect(res.end).toHaveBeenCalled();
   });
 });

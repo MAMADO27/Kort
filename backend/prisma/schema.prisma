@@ -28,7 +28,7 @@ model Url {
 model Click{
   id          Int       @id @default(autoincrement())
   urlId       Int       @map("url_id")
-  url         Url       @relation(fields: [urlId], references: [id])
+  url         Url       @relation(fields: [urlId], references: [id], onDelete: Cascade)
   ip          String?
   country     String?
   city        String?

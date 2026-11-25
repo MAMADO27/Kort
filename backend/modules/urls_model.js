@@ -12,10 +12,13 @@ exports.findByShortCode = async(code)=>{
     });
 };
 
-exports.updateUrl= async(shortCode)  =>{
+exports.updateUrl= async(shortCode,change)  =>{
     return db.url.update({
         where: { shortCode },
-        data: { isActive: false },
+        data: change,
+        include: {
+      _count: { select: { clicks: true },}
+    },
     });
 };
 

@@ -28,6 +28,10 @@ beforeEach(() => {
   getCachedUrl.mockResolvedValue(null);
 });
 
+const OWNER = 'u1';
+const link = (extra = {}) => ({ id: 1, shortCode: 'abc1234', customAlias: null, userId: OWNER, ...extra });
+const dbError = (code) => Object.assign(new Error('db'), { code });
+
 describe('shortenUrl', () => {
   it('creates a url with a generated code', async () => {
     findByShortCode.mockResolvedValue(null);
@@ -124,41 +128,89 @@ describe('getOriginalUrl', () => {
 describe('updateShortUrl', () => {
   it('throws 404 when the code does not exist', async () => {
     findByShortCode.mockResolvedValue(null);
+    await expect(updateShortUrl(OWNER, 'nope', { isActive: false })).rejects.toMatchObject({ statusCode: 404 });
+  });
+  it.each([['someone else', 'other'], ['nobody (guest link)', null]])(
+    'throws 403 when the link belongs to %s',
+    async (_label, userId) => {
+      findByShortCode.mockResolvedValue(link({ userId }));
+      await expect(updateShortUrl(OWNER, 'abc1234', { isActive: false })).rejects.toMatchObject({ statusCode: 403 });
+      expect(updateUrl).not.toHaveBeenCalled();
+    }
+  );
 
-    await expect(updateShortUrl('missing')).rejects.toMatchObject({ statusCode: 404 });
+  it('updates only the given fields by the real code and clears the cache for the old and new state', async () => {
+    const before = link({ customAlias: 'old-alias' });
+    const after = link({ customAlias: 'new-alias', isActive: false });
+    findByShortCode.mockResolvedValueOnce(before).mockResolvedValueOnce(null);
+    updateUrl.mockResolvedValue(after);
+    const result = await updateShortUrl(OWNER, 'old-alias', { customAlias: 'new-alias', isActive: false });
+    expect(updateUrl).toHaveBeenCalledWith('abc1234', { customAlias: 'new-alias', isActive: false });
+    expect(clearCachedUrl).toHaveBeenCalledWith(before);
+    expect(clearCachedUrl).toHaveBeenCalledWith(after);
+    expect(result).toBe(after);
+  });
+
+  it('rejects an alias used by another link with 409', async () => {
+    findByShortCode.mockResolvedValueOnce(link()).mockResolvedValueOnce(link({ id: 2, shortCode: 'zzz9999' }));
+    await expect(updateShortUrl(OWNER, 'abc1234', { customAlias: 'taken' })).rejects.toMatchObject({ statusCode: 409 });
     expect(updateUrl).not.toHaveBeenCalled();
   });
 
-  it('disables by the real code and clears the cache', async () => {
-    const entry = { shortCode: 'abc1234', customAlias: 'promo', isActive: true };
-    findByShortCode.mockResolvedValue(entry);
-    updateUrl.mockResolvedValue({ ...entry, isActive: false });
+  it('does not look the alias up again when it did not change', async () => {
+    findByShortCode.mockResolvedValue(link({ customAlias: 'same' }));
+    updateUrl.mockResolvedValue(link({ customAlias: 'same' }));
+    await updateShortUrl(OWNER, 'abc1234', { customAlias: 'same' });
+    expect(findByShortCode).toHaveBeenCalledTimes(1);
+  });
 
-    const result = await updateShortUrl('promo');
+  it('removes the alias when null is sent', async () => {
+    findByShortCode.mockResolvedValue(link({ customAlias: 'old' }));
+    updateUrl.mockResolvedValue(link());
+    await updateShortUrl(OWNER, 'abc1234', { customAlias: null });
+    expect(findByShortCode).toHaveBeenCalledTimes(1);
+    expect(updateUrl).toHaveBeenCalledWith('abc1234', { customAlias: null });
+  });
 
-    expect(updateUrl).toHaveBeenCalledWith('abc1234');
-    expect(clearCachedUrl).toHaveBeenCalledWith(entry);
-    expect(result.isActive).toBe(false);
+  it.each([['P2002', 409], ['P2025', 404]])('turns the database error %s into %i', async (code, status) => {
+    findByShortCode.mockResolvedValue(link());
+    updateUrl.mockRejectedValue(dbError(code));
+    await expect(updateShortUrl(OWNER, 'abc1234', { isActive: false })).rejects.toMatchObject({ statusCode: status });
+  });
+
+  it('rethrows an unknown database error', async () => {
+    findByShortCode.mockResolvedValue(link());
+    updateUrl.mockRejectedValue(new Error('db down'));
+    await expect(updateShortUrl(OWNER, 'abc1234', { isActive: false })).rejects.toThrow('db down');
   });
 });
 
 describe('deleteShortUrl', () => {
   it('throws 404 when the code does not exist', async () => {
     findByShortCode.mockResolvedValue(null);
+    await expect(deleteShortUrl(OWNER, 'nope')).rejects.toMatchObject({ statusCode: 404 });
+    expect(deleteUrl).not.toHaveBeenCalled();
+  });
 
-    await expect(deleteShortUrl('missing')).rejects.toMatchObject({ statusCode: 404 });
+  it('throws 403 for a link of someone else', async () => {
+    findByShortCode.mockResolvedValue(link({ userId: 'other' }));
+    await expect(deleteShortUrl(OWNER, 'abc1234')).rejects.toMatchObject({ statusCode: 403 });
     expect(deleteUrl).not.toHaveBeenCalled();
   });
 
   it('deletes by the real code and clears the cache', async () => {
-    const entry = { shortCode: 'abc1234', customAlias: 'promo' };
+    const entry = link({ customAlias: 'promo' });
     findByShortCode.mockResolvedValue(entry);
     deleteUrl.mockResolvedValue({});
-
-    await deleteShortUrl('promo');
-
+    await deleteShortUrl(OWNER, 'promo');
     expect(deleteUrl).toHaveBeenCalledWith('abc1234');
     expect(clearCachedUrl).toHaveBeenCalledWith(entry);
+  });
+
+  it('turns a deleted-meanwhile error into 404', async () => {
+    findByShortCode.mockResolvedValue(link());
+    deleteUrl.mockRejectedValue(dbError('P2025'));
+    await expect(deleteShortUrl(OWNER, 'abc1234')).rejects.toMatchObject({ statusCode: 404 });
   });
 });
 
