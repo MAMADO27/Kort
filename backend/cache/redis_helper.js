@@ -27,4 +27,13 @@ async function deleteCache(key){
 
 }
 
-module.exports ={getCache,setCache,deleteCache};
+async function setIfAbsent(key,value,ttl){
+    try{
+        const reply = await redisClient.set(key, JSON.stringify(value), {NX: true, EX: ttl});
+        return reply === 'OK';
+    }catch(err){
+        console.error('Redis setIfAbsent failed (non-fatal):', err.message);
+        return null;
+    }
+}
+module.exports ={getCache,setCache,deleteCache,setIfAbsent};
