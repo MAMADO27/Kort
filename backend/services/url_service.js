@@ -4,9 +4,10 @@ const { getCachedUrl, cacheUrl, cacheMissing, clearCachedUrl } = require('../cac
 const { encodeCursor, decodeCursor } = require('../utils/cursor');
 const { ApiError } = require('../errors/api_error');
 
-const findOrFail = async (code) => {
+const findOrFail = async (userId,code) => {
   const urlEntry = await findByShortCode(code);
   if (!urlEntry) throw ApiError.notFound('Short URL not found');
+  if(urlEntry.userId !==userId) throw ApiError.forbidden('You do not have permission to update this URL');
   return urlEntry;
 };
 
@@ -39,16 +40,33 @@ const getOriginalUrl = async (code) => {
   return urlEntry;
 };
 
-const updateShortUrl = async (code) => {
-  const urlEntry = await findOrFail(code);
-  const updated = await updateUrl(urlEntry.shortCode); 
+const updateShortUrl = async (userId,code,change) => {
+  const urlEntry = await findOrFail(userId,code);
+  if(typeof change.customAlias==='string'&&change.customAlias!==urlEntry.customAlias){
+    const taken= await findByShortCode(change.customAlias);
+    if(taken && taken.id !== urlEntry.id) throw ApiError.conflict('Alias already taken');
+  }
+  let updated;
+  try{
+    updated = await updateUrl(urlEntry.shortCode,change);
+  }catch(err){
+    if (err.code === 'P2002') throw ApiError.conflict('Alias already taken');
+    if (err.code === 'P2025') throw ApiError.notFound('Short URL not found');
+    throw err;
+  }
   await clearCachedUrl(urlEntry);
+  await clearCachedUrl(updated);
   return updated;
 };
 
-const deleteShortUrl = async (code) => {
-  const urlEntry = await findOrFail(code);
-  await deleteUrl(urlEntry.shortCode);
+const deleteShortUrl = async (userId,code) => {
+  const urlEntry = await findOrFail(userId,code);
+  try{
+    await deleteUrl(urlEntry.shortCode);
+  }catch(err){
+    if (err.code === 'P2025') throw ApiError.notFound('Short URL not found');
+    throw err;
+  }
   await clearCachedUrl(urlEntry);
 };
 

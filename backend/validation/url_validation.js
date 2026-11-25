@@ -77,4 +77,4 @@ const validateBulkUrl =(urls)=>{
     }
 };
 
-module.exports = { checkUrl, checkAlias,validateBulkUrl};
+module.exports = { checkUrl, checkAlias,validateBulkUrl, ALIAS_REGEX};
