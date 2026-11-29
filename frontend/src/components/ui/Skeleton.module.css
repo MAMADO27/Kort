@@ -1,0 +1,16 @@
+.group {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.line {
+  display: block;
+  height: 16px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-1);
+  background: var(--surface-2);
+}
+
+.line:nth-child(2n) {
+  width: 78%;
+}

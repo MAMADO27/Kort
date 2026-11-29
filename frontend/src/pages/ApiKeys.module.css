@@ -1,0 +1,23 @@
+.page {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.page header p:last-child {
+  margin: 0;
+}
+
+.description {
+  color: var(--ink-subtle);
+}
+
+.keyFormat {
+  width: fit-content;
+  margin: calc(-1 * var(--space-4)) 0 0;
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-3);
+  padding: 10px 12px;
+  background: var(--surface-1);
+  color: var(--ink);
+  font-size: 14px;
+}

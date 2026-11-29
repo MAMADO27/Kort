@@ -1,0 +1,31 @@
+.error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  border: 1px solid rgb(242 85 90 / 45%);
+  border-radius: var(--radius-3);
+  padding: var(--space-3) var(--space-4);
+  color: var(--danger);
+  font-size: 13px;
+}
+
+.error p {
+  margin: 0;
+}
+
+.error button {
+  flex: none;
+  border: 0;
+  padding: 4px 0;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.compact {
+  padding: var(--space-2) var(--space-3);
+}

@@ -1,0 +1,15 @@
+.illustration {
+  width: min(100%, 220px);
+}
+
+.illustration svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (max-width: 479.98px) {
+  .illustration {
+    display: none;
+  }
+}

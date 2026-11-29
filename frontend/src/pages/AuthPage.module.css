@@ -1,0 +1,43 @@
+.page {
+  width: min(100%, 440px);
+  margin: var(--space-8) auto;
+}
+
+.page h1 {
+  margin: 0 0 var(--space-2);
+  font-size: clamp(36px, 4vw, 44px);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+}
+
+.intro {
+  margin: 0 0 var(--space-8);
+  color: var(--ink-subtle);
+}
+
+.form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.form button {
+  justify-self: start;
+  margin-top: var(--space-2);
+}
+
+.serverError {
+  margin-bottom: var(--space-4);
+}
+
+.switch {
+  margin: var(--space-6) 0 0;
+  color: var(--ink-subtle);
+  font-size: 13px;
+}
+
+.switch a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

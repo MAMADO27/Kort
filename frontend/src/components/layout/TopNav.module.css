@@ -1,0 +1,110 @@
+.header {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  min-height: 72px;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.05em;
+}
+
+.mark {
+  display: grid;
+  width: 25px;
+  height: 25px;
+  place-items: center;
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-2);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 13px;
+  letter-spacing: 0;
+}
+
+.navigation,
+.links,
+.authLinks {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.navigation {
+  gap: var(--space-6);
+}
+
+.navLink {
+  border-radius: var(--radius-2);
+  padding: 8px 10px;
+  color: var(--ink-subtle);
+  font-size: 13px;
+}
+
+.navLink:hover {
+  color: var(--ink);
+}
+
+.active {
+  color: var(--accent);
+}
+
+.authLinks {
+  gap: var(--space-3);
+}
+
+.menuButton {
+  display: none;
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-3);
+  background: var(--surface-1);
+  cursor: pointer;
+}
+
+@media (max-width: 767px) {
+  .header {
+    min-height: 64px;
+  }
+
+  .menuButton {
+    display: inline-flex;
+  }
+
+  .navigation {
+    position: absolute;
+    top: calc(100% - 1px);
+    right: 0;
+    left: 0;
+    display: none;
+    align-items: stretch;
+    border: 1px solid var(--hairline);
+    border-radius: 0 0 var(--radius-3) var(--radius-3);
+    padding: var(--space-3);
+    background: var(--surface-1);
+  }
+
+  .open {
+    display: grid;
+  }
+
+  .links,
+  .authLinks {
+    display: grid;
+    align-items: stretch;
+  }
+
+  .authAction {
+    justify-self: start;
+  }
+}

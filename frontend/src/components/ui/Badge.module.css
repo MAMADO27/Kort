@@ -1,0 +1,20 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-pill);
+  padding: 2px 8px;
+  color: var(--ink-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.danger {
+  border-color: rgb(242 85 90 / 45%);
+  color: var(--danger);
+}
+
+.warning {
+  border-color: rgb(245 165 36 / 45%);
+  color: var(--warning);
+}
