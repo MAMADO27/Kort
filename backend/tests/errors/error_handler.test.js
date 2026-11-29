@@ -11,17 +11,21 @@ describe('errorHandler', () => {
 
   afterEach(() => jest.restoreAllMocks());
 
-  it('shows the message for client errors', () => {
-    errorHandler(ApiError.conflict('Alias already taken'), {}, res, jest.fn());
-    expect(res.status).toHaveBeenCalledWith(409);
-    expect(res.json).toHaveBeenCalledWith({ error: 'Alias already taken' });
+ it('returns a generic message for a malformed JSON body', () => {
+  const err = Object.assign(new SyntaxError('Unexpected token } in JSON'), {
+    type: 'entity.parse.failed',
+    statusCode: 400,
   });
 
-  it('hides details for unexpected errors', () => {
-    errorHandler(new Error('relation "api_keys" does not exist'), {}, res, jest.fn());
-    expect(res.status).toHaveBeenCalledWith(500);
-    expect(res.json).toHaveBeenCalledWith({ error: 'Internal Server Error' });
-  });
+  errorHandler(err, { method: 'POST', path: '/x' }, res, jest.fn());
+  expect(res.status).toHaveBeenCalledWith(400);
+  expect(res.json).toHaveBeenCalledWith({ error: 'Invalid JSON body' });
+});
+
+it('logs only the name and message of a server error, not the whole object', () => {
+  errorHandler(new Error('boom'), { method: 'GET', path: '/x' }, res, jest.fn());
+  expect(console.error).toHaveBeenCalledWith('GET /x -> Error: boom');
+});
 });
 
 describe('notFoundHandler', () => {

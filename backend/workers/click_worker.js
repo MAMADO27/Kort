@@ -20,6 +20,6 @@ const worker = new Worker('clicks',async (job) => {
     },{ connection }
 );
 
-worker.on('completed', (job) => console.log(`Click ${job.id} recorded`));
+//worker.on('completed', (job) => console.log(`Click ${job.id} recorded`));
 worker.on('failed', (job, err) => console.error(`Click ${job.id} failed:`, err.message));
 console.log('Click worker started, listening for jobs...');

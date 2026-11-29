@@ -5,9 +5,14 @@ const urlRoutes = require('./routes/url_routes');
 const userRoute = require('./routes/user_route');
 const { errorHandler } = require('./errors/error_handler');
 const { ApiError } = require('./errors/api_error');
+const { noStore } = require('./middleware/no_store');
+const helmet = require('helmet');
+
 
 const app=express();
-app.set('trust proxy', 1);
+app.use(helmet());
+app.set('trust proxy', Number(process.env.TRUST_PROXY) || 0);
+app.use(['/api/auth', '/api/urls', '/api/analytics'], noStore);
 app.use(authRoutes);
 app.use(userRoute);
 app.use(analyticsRoutes);

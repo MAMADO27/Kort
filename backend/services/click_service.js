@@ -1,10 +1,10 @@
 const {clickQueue} = require('../config/queue_client');
-const recordClick = async (urlId,metadata)=>{
-    await clickQueue.add('record-click',
-    { urlId, ...metadata },
-    { attempts: 3, backoff: { type: 'exponential', delay: 1000 } });
+const { anonymizeIp } = require('../utils/ip_privacy');
+const recordClick = async (urlId, metadata) => {
+    const sanitizedMetadata = {...metadata,ip: anonymizeIp(metadata.ip)};
 
-}
-
+    await clickQueue.add('record-click',{ urlId, ...sanitizedMetadata },
+        {attempts: 3, backoff: {type: 'exponential', delay: 1000 } });
+};
 
 module.exports={recordClick}

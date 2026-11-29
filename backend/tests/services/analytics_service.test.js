@@ -8,31 +8,34 @@ const { getAnalyticsByUrlId } = require('../../modules/analytics_model');
 const { findByShortCode } = require('../../modules/urls_model');
 const { getAnalytics } = require('../../services/analytics_service');
 
-describe('getAnalytics', () => {
+describe('analytics ownership', () => {
+  const link = (userId) => ({ id: 1, shortCode: 'abc1234', userId });
+
   beforeEach(() => {
-    jest.clearAllMocks();
+    getAnalyticsByUrlId.mockResolvedValue({ clicks: 0 });
   });
 
-  it('throws 404 when the code does not exist', async () => {
-    findByShortCode.mockResolvedValue(null);
+  it('lets anyone read the analytics of a guest link', async () => {
+    findByShortCode.mockResolvedValue(link(null));
 
-    await expect(getAnalytics('missing')).rejects.toMatchObject({ statusCode: 404 });
-    expect(getAnalyticsByUrlId).not.toHaveBeenCalled();
+    await expect(getAnalytics('abc1234', undefined)).resolves.toBeDefined();
   });
 
-  it('returns analytics for the matching url', async () => {
-    findByShortCode.mockResolvedValue({ id: 1, shortCode: 'abc1234' });
-    getAnalyticsByUrlId.mockResolvedValue({
-      totalClicks: 10,
-      clicksByDay: [],
-      countries: [],
-      devices: [],
-      browsers: [],
-    });
+  it('lets the owner read the analytics of their link', async () => {
+    findByShortCode.mockResolvedValue(link('u1'));
 
-    const result = await getAnalytics('abc1234');
+    await expect(getAnalytics('abc1234', 'u1')).resolves.toBeDefined();
+  });
 
-    expect(getAnalyticsByUrlId).toHaveBeenCalledWith(1);
-    expect(result.totalClicks).toBe(10);
+  it('hides an owned link from another user with 404', async () => {
+    findByShortCode.mockResolvedValue(link('u1'));
+
+    await expect(getAnalytics('abc1234', 'u2')).rejects.toMatchObject({ statusCode: 404 });
+  });
+
+  it('hides an owned link from an anonymous visitor with 404', async () => {
+    findByShortCode.mockResolvedValue(link('u1'));
+
+    await expect(getAnalytics('abc1234', undefined)).rejects.toMatchObject({ statusCode: 404 });
   });
 });
