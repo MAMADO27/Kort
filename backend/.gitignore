@@ -8,3 +8,7 @@ generated/
 .windsurf/
 .agents/
 skills-lock.json
+
+loadtest/reports/
+loadtest/resources.csv
+loadtest/instrument.js

@@ -24,6 +24,6 @@ router.patch('/api/urls/:code',rateLimiter, requireAuth,smallJson,validate(codeP
 
 router.delete('/api/urls/:code',rateLimiter,requireAuth,validate(codeParamSchema, 'params'),deleteUrl);
 
-router.get('/:code', rateLimiter, redirectToOriginalUrl);
+router.get('/:code', rateLimiter,validate(codeParamSchema, 'params'), redirectToOriginalUrl);
 
 module.exports=router;

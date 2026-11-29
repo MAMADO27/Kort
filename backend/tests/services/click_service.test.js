@@ -18,7 +18,7 @@ describe('recordClick', () => {
 
     expect(clickQueue.add).toHaveBeenCalledWith(
       'record-click',
-      { urlId: 1, ip: '1.2.3.4', userAgent: 'test-agent', referrer: 'https://google.com' },
+      { urlId: 1, ip: '1.2.3.0', userAgent: 'test-agent', referrer: 'https://google.com' },
       { attempts: 3, backoff: { type: 'exponential', delay: 1000 } }
     );
   });
