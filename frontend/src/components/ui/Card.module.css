@@ -1,0 +1,5 @@
+.card {
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-4);
+  background: var(--surface-1);
+}

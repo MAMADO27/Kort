@@ -1,0 +1,118 @@
+.page {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.heading h1 {
+  margin-bottom: var(--space-2);
+}
+
+.heading p:last-child {
+  margin: 0;
+  color: var(--ink-subtle);
+}
+
+.search {
+  width: min(100%, 400px);
+}
+
+.loading {
+  display: grid;
+  gap: var(--space-3);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-4);
+  padding: var(--space-4);
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  color: var(--ink-subtle);
+  font-size: 13px;
+}
+
+.pagination > div {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.shortLink {
+  color: var(--ink);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.destination {
+  max-width: 300px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.clicks {
+  color: var(--accent) !important;
+  font-family: "JetBrains Mono", monospace;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  white-space: nowrap;
+}
+
+.activeDot {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+}
+
+.inactive {
+  color: var(--danger);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.actionLink {
+  display: inline-flex;
+  min-width: 32px;
+  min-height: 32px;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-2);
+  color: var(--ink-subtle);
+}
+
+.actionLink:hover {
+  background: var(--surface-3);
+  color: var(--ink);
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+  .heading {
+    flex-direction: column;
+  }
+}

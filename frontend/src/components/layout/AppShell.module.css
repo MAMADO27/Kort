@@ -1,0 +1,37 @@
+.shell {
+  position: relative;
+  z-index: 1;
+  width: min(1120px, calc(100% - 48px));
+  min-height: 100vh;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.main {
+  flex: 1;
+  padding: var(--space-12) 0 var(--space-24);
+}
+
+.footer {
+  border-top: 1px solid var(--hairline);
+  padding: var(--space-4) 0;
+  color: var(--ink-tertiary);
+  font-size: 12px;
+}
+
+.footer a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 767px) {
+  .shell {
+    width: calc(100% - 32px);
+  }
+
+  .main {
+    padding: var(--space-8) 0 var(--space-12);
+  }
+}

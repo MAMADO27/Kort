@@ -1,0 +1,4 @@
+.loading {
+  width: min(100%, 560px);
+  margin: var(--space-12) auto;
+}

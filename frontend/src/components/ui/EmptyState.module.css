@@ -1,0 +1,21 @@
+.empty {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  border: 1px dashed var(--hairline-strong);
+  border-radius: var(--radius-4);
+  padding: var(--space-8);
+}
+
+.empty h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.empty p {
+  max-width: 520px;
+  margin: 0;
+  color: var(--ink-subtle);
+  font-size: 14px;
+}

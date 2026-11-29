@@ -1,0 +1,59 @@
+.card {
+  position: absolute;
+  z-index: 1;
+  top: 112px;
+  right: 12px;
+  display: grid;
+  width: min(76%, 292px);
+  gap: 2px;
+  border-radius: var(--radius-5);
+  padding: var(--space-4);
+  animation: card-enter var(--duration-base) var(--ease-out) 80ms both;
+}
+
+.label {
+  color: var(--ink-muted);
+  font-size: 12px;
+}
+
+.total {
+  color: var(--accent);
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+}
+
+.change {
+  color: var(--ink-muted);
+  font-size: 11px;
+}
+
+.sparkline {
+  display: block;
+  width: 100%;
+  height: 42px;
+  margin-top: var(--space-2);
+  color: var(--accent);
+  overflow: visible;
+}
+
+@keyframes card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) rotate(-2deg);
+  }
+
+  to {
+    opacity: 1;
+    transform: rotate(-2deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
