@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ExternalLink, Pause, Play, Trash2 } from "lucide-react";
 import { ROUTES } from "../config/routes.js";
+import { BRAND_NAME } from "../config/brand.js";
 import { useDeleteLink, useLinks, useUpdateLink } from "../hooks/use_links.js";
 import { useToast } from "../components/ui/Toast.jsx";
 import Button from "../components/ui/Button.jsx";
@@ -26,7 +27,7 @@ export default function Links() {
   const deleteLink = useDeleteLink();
 
   useEffect(() => {
-    document.title = "Your links | Bitly";
+    document.title = `Your links | ${BRAND_NAME}`;
   }, []);
 
   const filteredLinks = useMemo(() => {
@@ -82,6 +83,7 @@ export default function Links() {
           label="Search links"
           type="search"
           placeholder="Search by code or destination"
+          hint="Searching the links loaded so far"
           value={search}
           onChange={(event) => {
             setSearch(event.target.value);

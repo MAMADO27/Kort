@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { Menu, X } from "lucide-react";
+import { BRAND_NAME } from "../../config/brand.js";
 import { ROUTES } from "../../config/routes.js";
 import { useAuth } from "../../context/auth_context.jsx";
 import { useToast } from "../ui/Toast.jsx";
 import Button from "../ui/Button.jsx";
+import Logo from "../ui/Logo.jsx";
 import styles from "./TopNav.module.css";
 
 const publicLinks = [
@@ -14,7 +16,7 @@ const publicLinks = [
 
 const privateLinks = [
   { to: ROUTES.links, label: "Links" },
-  { to: ROUTES.apiKeys, label: "API keys" },
+  { to: ROUTES.apiKeys, label: "API" },
 ];
 
 export default function TopNav() {
@@ -39,8 +41,8 @@ export default function TopNav() {
   return (
     <header className={styles.header}>
       <Link to={ROUTES.home} className={styles.brand} onClick={() => setMenuOpen(false)}>
-        <span className={styles.mark} aria-hidden="true">B</span>
-        <span>bitly</span>
+        <Logo />
+        <span>{BRAND_NAME.toLowerCase()}</span>
       </Link>
       <button
         className={styles.menuButton}

@@ -1,4 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect x="1" y="1" width="30" height="30" rx="6" fill="#010102" stroke="#34343a" />
-  <text x="16" y="22" fill="#f7f8f8" font-family="Arial, sans-serif" font-size="18" font-weight="600" text-anchor="middle">B</text>
+<!-- frontend/public/favicon.svg -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <rect x="1" y="1" width="30" height="30" rx="8" fill="#111111" stroke="#2a2a2a" stroke-width="1.5"/>
+  <path d="M10 22L16 10" stroke="#c4f135" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M17 22L21 14" stroke="#c4f135" stroke-width="3.2" stroke-linecap="round" stroke-opacity="0.6"/>
 </svg>

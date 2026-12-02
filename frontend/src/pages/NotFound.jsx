@@ -1,12 +1,13 @@
 import { Link } from "react-router-dom";
 import { useEffect } from "react";
 import { ROUTES } from "../config/routes.js";
+import { BRAND_NAME } from "../config/brand.js";
 import EmptyState from "../components/ui/EmptyState.jsx";
 import Button from "../components/ui/Button.jsx";
 
 export default function NotFound() {
   useEffect(() => {
-    document.title = "Page not found | Bitly";
+    document.title = `Page not found | ${BRAND_NAME}`;
   }, []);
   return (
     <div className="page-narrow">

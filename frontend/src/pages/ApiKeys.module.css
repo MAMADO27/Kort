@@ -1,6 +1,7 @@
 .page {
   display: grid;
   gap: var(--space-6);
+  max-width: 760px;
 }
 
 .page header p:last-child {
@@ -11,13 +12,49 @@
   color: var(--ink-subtle);
 }
 
-.keyFormat {
-  width: fit-content;
-  margin: calc(-1 * var(--space-4)) 0 0;
+.section {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.section h2,
+.section p {
+  margin: 0;
+}
+
+.section h2 {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.section p {
+  color: var(--ink-subtle);
+  line-height: 1.6;
+}
+
+.section code {
+  color: var(--ink);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.9em;
+}
+
+.exampleHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.example {
+  overflow-x: auto;
   border: 1px solid var(--hairline-strong);
   border-radius: var(--radius-3);
-  padding: 10px 12px;
+  padding: var(--space-4);
   background: var(--surface-1);
-  color: var(--ink);
-  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre;
+}
+
+.example code {
+  font-size: 13px;
 }

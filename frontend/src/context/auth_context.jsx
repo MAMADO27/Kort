@@ -7,7 +7,11 @@ import {
   refreshAccountSession,
   registerAccount,
 } from "../api/auth_api.js";
-import { configureAuthHandlers, refreshSessionOnce } from "../api/client.js";
+import {
+  configureAuthHandlers,
+  refreshSessionOnce,
+  setApiAccessToken,
+} from "../api/client.js";
 
 const AuthContext = createContext(null);
 const RECENT_LINKS_KEY = "bitly.recentLinks";
@@ -20,17 +24,19 @@ export function AuthProvider({ children }) {
   const queryClient = useQueryClient();
 
   const clearAccessToken = useCallback(() => {
-    setAccessToken(null);
-    setUser(null);
-  }, []);
+  setAccessToken(null);
+  setApiAccessToken(null);
+  setUser(null);
+}, []);
   const clearApiKey = useCallback(() => setApiKey(""), []);
 
   const clearSessionState = useCallback(() => {
-    setAccessToken(null);
-    setUser(null);
-    setApiKey("");
-    queryClient.clear();
-  }, [queryClient]);
+  setAccessToken(null);
+  setApiAccessToken(null);
+  setUser(null);
+  setApiKey("");
+  queryClient.clear();
+}, [queryClient]);
 
   const postLogoutMessage = useCallback(() => {
     if ("BroadcastChannel" in window) {
@@ -104,22 +110,26 @@ export function AuthProvider({ children }) {
   }, [clearAccessToken]);
 
   const login = useCallback(async (input) => {
-    const session = await loginAccount(input);
-    setAccessToken(session.token);
-    setUser(session.user);
-    setApiKey("");
-    localStorage.removeItem(RECENT_LINKS_KEY);
-    queryClient.clear();
-  }, []);
+  const session = await loginAccount(input);
+
+  setApiAccessToken(session.token);
+  setAccessToken(session.token);
+  setUser(session.user);
+  setApiKey("");
+
+  localStorage.removeItem(RECENT_LINKS_KEY);
+  queryClient.clear();
+}, [queryClient]);
 
   const register = useCallback(async (input) => {
-    const session = await registerAccount(input);
-    setAccessToken(session.token);
-    setUser(session.user);
-    setApiKey("");
-    localStorage.removeItem(RECENT_LINKS_KEY);
-    queryClient.clear();
-  }, []);
+  const session = await registerAccount(input);
+  setApiAccessToken(session.token);
+  setAccessToken(session.token);
+  setUser(session.user);
+  setApiKey("");
+  localStorage.removeItem(RECENT_LINKS_KEY);
+  queryClient.clear();
+}, [queryClient]);
 
   const logout = useCallback(async () => {
     try {

@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { BarChart3, Database, ShieldCheck } from "lucide-react";
 import { ROUTES } from "../config/routes.js";
+import { BRAND_NAME } from "../config/brand.js";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../context/auth_context.jsx";
 import { useBrowserLinks } from "../hooks/use_browser_links.js";
@@ -30,7 +31,7 @@ export default function Home() {
   const browserLinks = useBrowserLinks();
 
   useEffect(() => {
-    document.title = "Shorten a link | Bitly";
+    document.title = `Shorten a link | ${BRAND_NAME}`;
   }, []);
 
   const createShortLink = async (destination, alias, idempotencyKey) => {

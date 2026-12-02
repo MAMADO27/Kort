@@ -1,0 +1,19 @@
+{
+  "name": "bitly-clone",
+  "private": true,
+  "scripts": {
+    "postinstall": "npm --prefix backend install && npm --prefix frontend install",
+    "setup": "node scripts/init_env.js && npm run infra && npm run db:setup",
+    "infra": "docker compose up -d --wait",
+    "infra:down": "docker compose down",
+    "infra:reset": "docker compose down -v",
+    "db:setup": "npm --prefix backend run db:generate && npm --prefix backend run db:deploy",
+    "dev": "npm run infra && concurrently -k -n api,worker,web -c blue,magenta,green \"npm --prefix backend start\" \"npm --prefix backend run worker\" \"npm --prefix frontend run dev\"",
+    "preview": "npm --prefix frontend run build && npm run infra && concurrently -k -n api,worker,web -c blue,magenta,green \"npm --prefix backend start\" \"npm --prefix backend run worker\" \"npm --prefix frontend run preview\"",
+    "test": "npm --prefix backend test",
+    "smoke": "node scripts/smoke.js"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.7"
+  }
+}

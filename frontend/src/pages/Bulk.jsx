@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { useBulkShorten } from "../hooks/use_bulk_shorten.js";
+import { BRAND_NAME } from "../config/brand.js";
 import { useToast } from "../components/ui/Toast.jsx";
 import { copyText } from "../utils/copy.js";
 import Button from "../components/ui/Button.jsx";
@@ -28,7 +29,7 @@ export default function Bulk() {
   const { showToast } = useToast();
 
   useEffect(() => {
-    document.title = "Bulk shorten | Bitly";
+    document.title = `Bulk shorten | ${BRAND_NAME}`;
     return () => clearApiKey();
   }, [clearApiKey]);
     
