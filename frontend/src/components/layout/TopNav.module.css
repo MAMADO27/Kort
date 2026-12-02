@@ -17,18 +17,6 @@
   letter-spacing: -0.05em;
 }
 
-.mark {
-  display: grid;
-  width: 25px;
-  height: 25px;
-  place-items: center;
-  border: 1px solid var(--hairline-strong);
-  border-radius: var(--radius-2);
-  font-family: "JetBrains Mono", monospace;
-  font-size: 13px;
-  letter-spacing: 0;
-}
-
 .navigation,
 .links,
 .authLinks {

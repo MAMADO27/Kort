@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { ROUTES } from "../config/routes.js";
+import { BRAND_NAME } from "../config/brand.js";
 import { useAuth } from "../context/auth_context.jsx";
 import { registerSchema } from "../utils/validate.js";
 import { getErrorMessage } from "../utils/format.js";
@@ -23,7 +24,7 @@ export default function Register() {
   } = useForm({ resolver: zodResolver(registerSchema) });
 
   useEffect(() => {
-    document.title = "Create account | Bitly";
+    document.title = `Create account | ${BRAND_NAME}`;
   }, []);
 
   const submit = async (values) => {

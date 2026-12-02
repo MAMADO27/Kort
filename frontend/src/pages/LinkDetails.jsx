@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ROUTES } from "../config/routes.js";
+import { BRAND_NAME } from "../config/brand.js";
 import { useAnalytics } from "../hooks/use_analytics.js";
 import { getPublicShortUrl } from "../api/url_api.js";
 import { formatDate, formatNumber } from "../utils/format.js";
@@ -74,7 +75,7 @@ export default function LinkDetails() {
   const analytics = useAnalytics(code);
 
   useEffect(() => {
-    document.title = `Analytics for ${code} | Bitly`;
+    document.title = `Analytics for ${code} | ${BRAND_NAME}`;
   }, [code]);
 
   return (
