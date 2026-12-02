@@ -20,4 +20,4 @@ const createRateLimiter = ({ name, limit, windowSeconds }) => async (req, res, n
 };
 
 exports.rateLimiter = createRateLimiter({ name: 'rate_limit', limit: MAX_REQUESTS, windowSeconds: WINDOW_SECONDS });
-exports.authRateLimiter = createRateLimiter({ name: 'rate_limit:auth', limit: 5, windowSeconds: 60 });
+exports.authRateLimiter = createRateLimiter({name: 'rate_limit:auth',limit: Number(process.env.AUTH_RATE_LIMIT_MAX) || 10,windowSeconds: 60, });
