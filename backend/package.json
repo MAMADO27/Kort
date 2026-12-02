@@ -2,7 +2,9 @@
   "scripts": {
     "start": "node -r tsx/cjs server.js",
     "test": "jest",
-    "worker": "node -r tsx/cjs workers/click_worker.js"
+    "worker": "node -r tsx/cjs workers/click_worker.js",
+    "db:generate": "prisma generate",
+    "db:deploy": "prisma migrate deploy"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.0",
