@@ -20,7 +20,7 @@ const requireApiKey = async(req,res,next)=>{
             console.error('Failed to update lastUsedAt:', e.message));
         }
 
-        req.apiKey = { id: record.id, name: record.name, prefix: record.prefix };
+        req.apiKey = { id: record.id, name: record.name, prefix: record.prefix, userId: record.userId };
         next();
     }catch(err){
         next(err);
