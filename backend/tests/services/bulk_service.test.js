@@ -73,4 +73,12 @@ describe('bulkShorten', () => {
 
     await expect(bulkShorten(['https://a.com'])).rejects.toThrow('boom');
   });
+  
+  it('stores the owner on every created link when a user id is given', async () => {
+  await bulkShorten(['https://a.com', 'https://b.com'], 'u1');
+  expect(createBulkUrl).toHaveBeenCalledWith([
+    { longUrl: 'https://a.com', shortCode: 'code0', userId: 'u1' },
+    { longUrl: 'https://b.com', shortCode: 'code1', userId: 'u1' },
+  ]);
+});
 });
