@@ -20,4 +20,10 @@ const createRateLimiter = ({ name, limit, windowSeconds }) => async (req, res, n
 };
 
 exports.rateLimiter = createRateLimiter({ name: 'rate_limit', limit: MAX_REQUESTS, windowSeconds: WINDOW_SECONDS });
+
 exports.authRateLimiter = createRateLimiter({name: 'rate_limit:auth',limit: Number(process.env.AUTH_RATE_LIMIT_MAX) || 10,windowSeconds: 60, });
+
+exports.apiKeyCreateLimiter = createRateLimiter({
+  name: 'rate_limit:api_key_create',
+  limit: Number(process.env.API_KEY_CREATE_LIMIT_MAX) || 20,windowSeconds: 3600,
+});

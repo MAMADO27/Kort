@@ -7,7 +7,7 @@ const main = async()=>{
     const name = process.argv[2];
     const days =process.argv[3] ? Number(process.argv[3]) : null;
     if(!name || (days !== null &&(!Number.isFinite(days) || days <= 0))){
-        console.error('Usage: node -r tsx/cjs scripts/create_api_key.js "<label>" [expiresInDays]');
+        console.error('Usage: node -r tsx/cjs script/create_api_key.js "<label>" [expiresInDays]');
         process.exit(1);
     }
     const expiresAt = days ? new Date(Date.now() + days * 24 * 60 * 60 * 1000) : null;

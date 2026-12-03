@@ -24,10 +24,9 @@ const redirectToOriginalUrl = asyncHandler(async (req, res) => {
 });
 
 const createBulkUrl= asyncHandler(async(req,res)=>{
-  const result = await bulkShorten(req.body.urls);
-  const items=result.map((item)=>
-    item.status==='crated'?{...item,shortCode:`${process.env.BASE_URL}/${item.code}`}: item
-  );
+  const userId = req.apiKey?.userId;
+  const results = userId ? await bulkShorten(req.body.urls, userId): await bulkShorten(req.body.urls);
+  const items = results;
   const created = items.filter((item) => item.status === 'created').length;
   res.status(created >0? 201 :400).json({
     total:items.length,created,failed: items.length - created,result:items,

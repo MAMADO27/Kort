@@ -33,10 +33,10 @@ const pickCodes = (items) => {
     });
 };
 
-const insertAll = async (items) => {
+const insertAll = async (items, userId) => {
     const withCodes = pickCodes(items);
-    const rows = await createBulkUrl(
-        withCodes.map(({ url, code }) => ({ longUrl: url, shortCode: code })));
+    const rows = await createBulkUrl(withCodes.map(({ url, code }) => ({longUrl: url,shortCode: code,...(userId ? { userId } : {}),
+    })));
     const inserted = new Set(rows.map((row) => row.shortCode));
     const created = new Map();
     withCodes.forEach(({ index, code }) => {
@@ -45,10 +45,11 @@ const insertAll = async (items) => {
     return created;
 };
 
-const bulkShorten = async (urls) => {
+const bulkShorten = async (urls, userId) => {
     const checked = await checkAll(urls);
     const valid = checked.filter((item) => !item.error);
-    const created = valid.length > 0 ? await insertAll(valid) : new Map();
+    const created = valid.length > 0 ? await insertAll(valid.map((item) => ({ index: item.index, url: item.url })), userId): new Map();
+    
     return checked.map((item) => {
         if (item.error) return { index: item.index, status: 'failed', error: item.error };
         const code = created.get(item.index);

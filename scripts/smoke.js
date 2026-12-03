@@ -1,6 +1,5 @@
 // End-to-end check of a running API. Usage: npm run smoke  (the API and the worker must be running)
 const BASE = process.env.BASE_URL || 'http://localhost:3000';
-const API_KEY = process.env.API_KEY; // optional: enables the bulk check
 const PASSWORD = 'correct horse battery';
 const unique = Date.now().toString(36);
 
@@ -68,8 +67,7 @@ const main = async () => {
 
   const badJson = await call('POST', '/api/shorten', { body: '{bad json' });
   check('malformed JSON gets a generic 400', badJson.status === 400 && badJson.json?.error === 'Invalid JSON body');
-  check(
-    'security headers are set and X-Powered-By is hidden',
+  check('security headers are set and X-Powered-By is hidden',
     badJson.headers.get('x-content-type-options') === 'nosniff' && !badJson.headers.get('x-powered-by')
   );
 
@@ -83,8 +81,7 @@ const main = async () => {
   );
 
   const me = await call('GET', '/api/auth/me', { token: tokenA });
-  check(
-    'me returns the user, without a hash, and is never cached',
+  check('me returns the user, without a hash, and is never cached',
     me.status === 200 && me.json?.email === `alice${unique}@example.com` &&
       !JSON.stringify(me.json).includes('passwordHash') && me.headers.get('cache-control') === 'no-store'
   );
@@ -96,16 +93,14 @@ const main = async () => {
   const second = await call('POST', '/api/shorten', link);
   const code = first.json.code;
   check('shorten returns 201 and a code', first.status === 201 && !!code);
-  check(
-    'the same Idempotency-Key replays the same link',
+  check('the same Idempotency-Key replays the same link',
     second.json?.code === code && second.headers.get('idempotent-replayed') === 'true'
   );
   const changed = await call('POST', '/api/shorten', { ...link, body: { url: 'https://example.com/other' } });
   check('the same key with another body is 422', changed.status === 422);
 
   const redirect = await call('GET', `/${code}`);
-  check(
-    'the short link redirects with 302',
+  check('the short link redirects with 302',
     redirect.status === 302 && redirect.headers.get('location') === 'https://example.com/smoke'
   );
 
@@ -155,15 +150,34 @@ const main = async () => {
   check('deleting my link answers 204', (await call('DELETE', `/api/urls/${code}`, { token: tokenA })).status === 204);
   check('a deleted link answers 404', (await call('GET', `/${code}`)).status === 404);
 
-  if (API_KEY) {
-    const bulk = await call('POST', '/api/shorten/bulk', {
-      headers: { 'x-api-key': API_KEY },
-      body: { urls: ['https://example.com/bulk-1', 'not a url'] },
-    });
-    check('bulk creates the valid link and reports the invalid one', bulk.status === 201 && bulk.json?.created === 1 && bulk.json?.failed === 1, JSON.stringify(bulk.json));
-  } else {
-    console.log('SKIP  bulk (set API_KEY to check it)');
-  }
+    // API keys: create one, use it for bulk, then revoke it
+  const created = await call('POST', '/api/keys', { token: tokenB, body: { name: 'smoke key', expiresInDays: 30 } });
+  const apiKey = created.json?.key ?? '';
+  check('creating an API key returns the key once, in the bk_<prefix>_<secret> format',
+    created.status === 201 && /^bk_[a-f0-9]{12}_[a-f0-9]{64}$/.test(apiKey));
+  const keys = await call('GET', '/api/keys', { token: tokenB });
+  check('the key list shows the key but never its secret',
+    keys.status === 200 &&keys.json?.items?.some((k) => k.prefix === created.json?.prefix) &&!JSON.stringify(keys.json).includes(apiKey));
+  const bulk = await call('POST', '/api/shorten/bulk', {
+    headers: { 'x-api-key': apiKey },
+    body: { urls: ['https://example.com/bulk-1', 'not a url'] },
+  });
+  check('bulk works with the key (one created, one rejected)',
+    bulk.status === 201 && bulk.json?.created === 1 && bulk.json?.failed === 1,
+    JSON.stringify(bulk.json)
+  );
+
+  const mine = await call('GET', '/api/urls?limit=5', { token: tokenB });
+  check('links created with my key appear in my links',
+    mine.json?.items?.some((item) => item.longUrl === 'https://example.com/bulk-1')
+  );
+
+  check('revoking my key answers 204', (await call('DELETE', `/api/keys/${created.json?.prefix}`, { token: tokenB })).status === 204);
+  const afterRevoke = await call('POST', '/api/shorten/bulk', {
+    headers: { 'x-api-key': apiKey },
+    body: { urls: ['https://example.com/bulk-2'] },
+  });
+  check('a revoked key is rejected at once (401)', afterRevoke.status === 401);
 
   console.log(failed === 0 ? '\nAll checks passed.' : `\n${failed} check(s) failed.`);
   process.exitCode = failed === 0 ? 0 : 1;
