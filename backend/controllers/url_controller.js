@@ -23,13 +23,16 @@ const redirectToOriginalUrl = asyncHandler(async (req, res) => {
   res.redirect(302,urlEntry.longUrl);
 });
 
-const createBulkUrl= asyncHandler(async(req,res)=>{
-  const userId = req.apiKey?.userId;
-  const results = userId ? await bulkShorten(req.body.urls, userId): await bulkShorten(req.body.urls);
-  const items = results;
+const createBulkUrl = asyncHandler(async (req, res) => {
+  const results = await bulkShorten(req.body.urls, req.apiKey?.userId ?? undefined);
+  const items = results.map((item) =>item.status === 'created'? { ...item, shortUrl: `${process.env.BASE_URL}/${item.code}` }:item );
   const created = items.filter((item) => item.status === 'created').length;
-  res.status(created >0? 201 :400).json({
-    total:items.length,created,failed: items.length - created,result:items,
+
+  res.status(created > 0 ? 201 : 400).json({
+    total: items.length,
+    created,
+    failed: items.length - created,
+    results: items,
   });
 });
 
