@@ -92,6 +92,7 @@ export function AuthProvider({ children }) {
     let active = true;
     refreshSessionOnce()
       .then((token) => {
+        setApiAccessToken(token);
         if (active) setAccessToken(token);
         return getCurrentAccount();
       })

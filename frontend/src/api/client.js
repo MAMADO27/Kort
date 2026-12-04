@@ -91,7 +91,7 @@ async function request(path, options, retried) {
   } = options;
 
   const headers = new Headers(fetchOptions.headers || {});
-  const token = currentAccessToken ?? authHandlers?.getAccessToken();
+  const token = currentAccessToken;
 
   if (token && !skipAuthToken) {
     headers.set("Authorization", `Bearer ${token}`);

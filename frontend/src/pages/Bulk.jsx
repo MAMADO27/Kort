@@ -112,6 +112,7 @@ export default function Bulk() {
       <header className={styles.heading}>
         <h1 className="page-title">Shorten in bulk</h1>
         <p>Paste one URL per line. Blank lines are ignored.</p>
+        <p>Links created with your key appear in My links.</p>
       </header>
 
       <form className={styles.form} onSubmit={submit} noValidate>
