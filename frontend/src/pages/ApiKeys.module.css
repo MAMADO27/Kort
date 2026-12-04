@@ -1,14 +1,21 @@
 .page {
   display: grid;
   gap: var(--space-6);
-  max-width: 760px;
 }
 
-.page header p:last-child {
+.heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.heading h1 {
+  margin-bottom: var(--space-2);
+}
+
+.heading p:last-child {
   margin: 0;
-}
-
-.description {
   color: var(--ink-subtle);
 }
 
@@ -38,11 +45,31 @@
   font-size: 0.9em;
 }
 
+.loading {
+  display: grid;
+  gap: var(--space-3);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-4);
+  padding: var(--space-4);
+}
+
+.keysTable {
+  min-width: 860px;
+}
+
+.prefix {
+  font-family: "JetBrains Mono", monospace;
+  white-space: nowrap;
+}
+
 .exampleHeading {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
+  color: var(--ink-muted);
+  font-size: 13px;
+  font-weight: 500;
 }
 
 .example {
@@ -57,4 +84,84 @@
 
 .example code {
   font-size: 13px;
+}
+
+.createForm {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.expiryField {
+  display: grid;
+  gap: var(--space-2);
+  color: var(--ink-muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.expiryField select {
+  width: 100%;
+  min-height: 42px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-3);
+  padding: 0 var(--space-3);
+  background: var(--surface-1);
+  color: var(--ink);
+  font: inherit;
+}
+
+.expiryField select:focus-visible {
+  border-color: var(--accent);
+  outline: 2px solid rgb(198 244 50 / 50%);
+  outline-offset: 1px;
+}
+
+.createdKey {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.warning {
+  margin: 0;
+  color: var(--warning);
+  font-weight: 600;
+}
+
+.keyValue {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.keyValue code {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-3);
+  padding: var(--space-3);
+  background: var(--surface-1);
+  color: var(--ink);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 13px;
+  user-select: all;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+  .heading {
+    flex-direction: column;
+  }
+
+  .keyValue {
+    align-items: flex-start;
+    flex-direction: column;
+  }
 }
