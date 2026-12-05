@@ -1,74 +1,202 @@
-# Bitly Clone
+# Kort
 
-A small URL shortening project inspired by Bitly, designed to generate short links and track basic analytics for each link.
+A URL shortener with click analytics: an Express + PostgreSQL + Redis API, a BullMQ worker that records clicks off the request path, and a React single-page app. Built as a portfolio project to practice what real services need: caching, asynchronous processing, abuse protection and session security.
 
-## Project Description
+It runs locally with one command. It is not deployed.
 
-This project aims to build a simple URL-shortening system with a modern frontend and a backend API responsible for creating short links and displaying basic statistics.
+## Features
 
-Key features planned for the project:
-- Create a short URL from a full URL
-- Redirect users to the original destination
-- Track the number of visits for each shortened link
-- Provide a simple and clean analytics dashboard
+- **Short links** with an optional custom alias. Only `http` and `https` targets, protected against SSRF.
+- **Fast redirects** (HTTP 302) served from a Redis cache, with a fallback to PostgreSQL.
+- **Click analytics** (total, per day, country, device, browser) recorded asynchronously by a worker.
+- **Accounts:** register, log in, refresh, log out, log out of all devices.
+- **My links:** a paginated list, enable or disable a link, change its alias, delete it. Analytics of an owned link are visible only to its owner.
+- **Bulk shortening** of up to 500 URLs per request with an API key that you create and revoke in the app. Links created with a key belong to its owner.
+- **Safe retries:** `Idempotency-Key` support, so a double click or a client retry never creates two links.
+- **Abuse limits:** per-IP, per-auth-route and per-API-key rate limits.
 
-## Tech Stack
+## Screenshots
 
-### Frontend
-- Next.js 14
-- React
-- TypeScript
-- CSS Modules / Global CSS
+| Shorten | My Links | Analytics |
+|:---:|:---:|:---:|
+| ![Shorten](docs/screenshot/home1.png) ![Shorten](docs/screenshot/home2.png) | ![My Links](docs/screenshot/links.png) | ![Analytics](docs/screenshot/analytics.png) |
 
-### Backend
-- Node.js
-- Express
-- REST API
+## Architecture
 
-### Project Structure
-- frontend/: Main user interface
-- backend/: Server and API logic
-- README.md: Project documentation
+```mermaid
+flowchart LR
+  Browser["React app"] -->|"/api (same origin)"| API["Express API"]
+  Visitor["Visitor"] -->|"GET /:code"| API
+  API -->|"cache, rate limits, idempotency, token denylist"| Redis[("Redis")]
+  API -->|"links, users, sessions"| PG[("PostgreSQL")]
+  API -->|"click event"| Queue[["BullMQ queue"]]
+  Queue --> Worker["Click worker"]
+  Worker -->|"clicks"| PG
+```
 
-## Local Setup
+**Life of a redirect**
 
-### 1) Clone the project
+1. A sliding-window rate limit per IP, implemented as an atomic Lua script in Redis.
+2. Redis lookup. A hit never touches the database.
+3. On a miss, PostgreSQL is queried and the result is cached. Unknown codes are cached for 30 seconds so they cannot be used to hammer the database.
+4. A click event is pushed to the queue without waiting for it.
+5. The client gets a 302. The worker later resolves country, device and browser and writes the click.
 
-git clone https://github.com/MAMADO27/bitly-clone.git
-cd bitly-clone
+The backend is layered by responsibility: `routes` and `controllers` (HTTP), `middleware` (HTTP wiring), `validation` (pure validators), `services` (business rules), `cache` (Redis rules), `modules` (database access), `utils` (generic helpers), `errors`, `workers`.
 
-### 2) Run the Frontend
+## Tech stack
 
-cd frontend
+| Area | Technology |
+|---|---|
+| API | Node.js, Express 5 (CommonJS) |
+| Database | PostgreSQL 17, Prisma 7 with the `pg` driver adapter |
+| Cache, limits, queue | Redis 7, node-redis, BullMQ |
+| Auth | Argon2id, JWT (HS256), rotating refresh tokens |
+| Validation | zod |
+| Frontend | React 18, Vite, React Router, TanStack Query |
+| Tests | Jest, supertest, an end-to-end smoke script, k6 for load |
+| Local infrastructure | Docker Compose |
+
+## Getting started
+
+**Requirements:** Node.js 22 or newer (developed on Node 24) and Docker Desktop. Developed and tested on Windows.
+
+```bash
+git clone https://github.com/MAMADO27/Kort.git
+cd Kort
 npm install
-npm run dev
+npm run setup   # creates backend/.env with fresh secrets, starts PostgreSQL and Redis in Docker, applies the migrations
+npm run dev     # API (3000), click worker and web app (5173) in one terminal, with colored logs
+```
 
-Once started, the app will typically be available at:
-http://localhost:3000
+Open http://localhost:5173. Press `Ctrl+C` to stop the three processes; the containers keep running.
 
-### 3) Run the Backend
+| Command | What it does |
+|---|---|
+| `npm run setup` | One-time setup: `.env`, containers, migrations |
+| `npm run dev` | API + worker + web app (development) |
+| `npm run preview` | Production build of the web app (with the strict CSP) + API + worker |
+| `npm test` | Backend unit and integration tests |
+| `npm run smoke` | End-to-end check of a running stack (run it while `npm run dev` is up) |
+| `npm run infra:down` / `infra:reset` | Stop the containers / stop them and delete their data |
 
-cd backend
-npm install
-npm run dev
+### Configuration
 
-> The exact command may depend on the files added inside the backend folder. This will be updated once the backend package configuration is finalized.
+`npm run setup` generates `backend/.env` from `backend/.env.example`. The main settings:
 
-## Environment Variables
+| Variable | Purpose |
+|---|---|
+| `DATABASE_URL`, `REDIS_URL` | Connections (the defaults match `docker-compose.yml`) |
+| `BASE_URL` | Public base of the short links |
+| `TRUST_PROXY` | `0` when the API is exposed directly, `1` behind exactly one proxy |
+| `ALLOWED_ORIGINS` | Origins allowed to call the cookie-based endpoints |
+| `JWT_SECRET`, `API_KEY_PEPPER` | Secrets, generated by `npm run setup` |
+| `ACCESS_TOKEN_SECONDS`, `REFRESH_TOKEN_DAYS` | Session lifetimes (900 and 7 by default) |
+| `ARGON2_*` | Password hashing cost (OWASP minimum by default) |
+| `MAX_URL_LENGTH`, `MAX_BULK_URLS` | Input limits |
 
-You may need variables such as:
-- PORT
-- DATABASE_URL
-- NEXT_PUBLIC_API_URL
+### API keys (bulk endpoint)
 
-Since this project is still in the early stage of development, these values can be added later when the backend is fully implemented.
+Create a key on the **API** page of the app (or with `POST /api/keys`). The full key is shown once, and only its prefix and a hash are stored. You can have up to 5 active keys. Send a key in the `x-api-key` header, and revoke it any time from the same page.
 
-## Notes
+## API overview
 
-This README was created as a basic project overview and will be updated later with more details such as:
-- API endpoints
-- Database structure
-- UI screens
-- Deployment steps
-- Development conventions
+Errors are JSON: `{ "error": "message" }`.
 
+| Method and path | Auth | Description |
+|---|---|---|
+| `POST /api/shorten` | Optional Bearer | Create a link. Body: `url`, optional `customAlias`. Optional `Idempotency-Key` header |
+| `POST /api/shorten/bulk` | `x-api-key` | Up to 500 URLs. One result per URL |
+| `GET /:code` | None | Redirect (302). 404 unknown, 410 disabled or expired |
+| `GET /api/analytics/:code` | Owner (owned links) | Totals, clicks by day, country, device, browser |
+| `POST /api/auth/register`, `/login` | None | Returns the user and an access token, sets the refresh cookie |
+| `POST /api/auth/refresh` | Refresh cookie | New access token, rotates the cookie |
+| `POST /api/auth/logout` | Optional | Ends the session |
+| `POST /api/auth/logout-all` | Bearer | Ends every session of the user |
+| `GET /api/auth/me` | Bearer | Current user |
+| `GET /api/urls?limit=&cursor=` | Bearer | My links, newest first, cursor pagination |
+| `PATCH /api/urls/:code` | Bearer | Enable or disable, or change the alias |
+| `DELETE /api/urls/:code` | Bearer | Delete a link and its clicks |
+| `POST /api/keys` | Bearer | Create an API key. Body: `name`, `expiresInDays` (1 to 365). The key is returned once |
+| `GET /api/keys` | Bearer | My keys: name, prefix, dates and status. Never the secret |
+| `DELETE /api/keys/:prefix` | Bearer | Revoke a key |
+
+`scripts/smoke.js` calls every endpoint above and is the best executable documentation.
+
+## Design decisions
+
+- **Cache-aside with negative caching.** Entries never outlive the link's expiry, and unknown codes are remembered briefly.
+- **Analytics off the request path.** Redirect latency does not depend on database writes. Finished queue jobs are pruned so Redis memory does not grow.
+- **Atomic rate limiting.** The sliding window runs as one Lua script, so concurrent requests cannot race.
+- **Redis is an optimization.** If it is down, the cache falls back to PostgreSQL and the limiters let requests through. API-key authentication is database-backed.
+- **Idempotency keys** are scoped per user (or per IP for guests), compared against a fingerprint of the request body (422 on mismatch), protected by a lock against concurrent duplicates (409), and only successful responses are stored (2 hours).
+- **API keys** look like `bk_<prefix>_<secret>`. They belong to a user (at most 5 active), are looked up by prefix, stored as an HMAC-SHA256 hash with a server-side pepper, compared in constant time, and can be revoked or expire. The secret is shown only when the key is created.
+
+## Security
+
+- **Passwords:** Argon2id with OWASP minimum parameters, configurable by environment.
+- **Sessions:** a 15-minute access token that the web app keeps in memory only, plus a random refresh token stored only as a SHA-256 hash in PostgreSQL. The refresh token travels in an HttpOnly cookie scoped to `/api/auth`, rotates on every use, and reuse of an old token revokes the whole session family. Logout revokes the refresh token and denylists the access token's `jti` in Redis.
+- **CSRF:** SameSite cookies and an Origin check on the cookie-based endpoints. Every other endpoint uses the `Authorization` header.
+- **Input:** every body, query and path parameter is validated with zod. Targets are checked against SSRF (private and reserved ranges, credentials in URLs, non-HTTP schemes).
+- **Authorization:** links belong to their creator. Analytics of an owned link are readable only by its owner.
+- **Privacy:** visitor IP addresses are truncated before they enter the queue. Private responses are sent with `Cache-Control: no-store`.
+- **Frontend:** no tokens in storage, no `console` output in builds, no inline scripts, and a strict Content-Security-Policy in the production build with the API served from the same origin.
+
+## Testing
+
+- `npm test`: Jest and supertest, with the database, Redis and the queue mocked.
+- `npm run smoke`: end-to-end against the real stack.
+- Load tests with k6 live in `backend/tests/loading/`.
+
+## Performance
+
+Measured on one laptop (Ryzen 7 6800H, 16 logical cores, 16 GB RAM, Windows). k6, the API, the worker, PostgreSQL and Redis all ran on that same machine, so treat the numbers as comparative, not as production capacity.
+
+| Scenario | Result |
+|---|---|
+| Mixed traffic (90% redirects, 8% shorten, 2% analytics), 1,000 req/s peak | p95 about 3 ms, 0 failures |
+| Redirects only | The 4,000 req/s target passed (p95 about 13 ms). The 8,000 req/s target failed (p95 above 1 s) |
+| Click worker | Drained 243,543 queued clicks in about 350 s (roughly 700 clicks/s) |
+| Shorten | 72 req/s passed with p95 about 6 ms (the limit was not reached) |
+| Login (Argon2id) | About 36 to 40 req/s, p95 about 110 ms. Memory-hard hashing is slow by design |
+| Analytics on a link with 500,000 clicks | About 9 req/s before p95 passed 500 ms. The weakest path |
+
+Reproduce: `k6 run -e SCENARIO=mixed -e RATE=1000 tests/loading/load-test.js` from `backend/`.
+
+## Known limitations
+
+- Not deployed. It is meant to run locally.
+- Emails are not verified, so a mistyped domain (for example `gmai.com`) is accepted, and there is no password reset.
+- Registration reveals whether an email is already registered (409).
+- Destination pages are not scanned for phishing or malware.
+- If Redis is down the API stays up, but rate limits, the cache, idempotency and the token denylist are skipped, and clicks cannot be queued.
+- The analytics query is slow on very large click tables (no caching or rollups yet).
+- `npm audit` reports advisories in development tooling and in `react-router-dom` 6 (an upgrade to v7 is planned). Run it to see the current state.
+- `Idempotency-Key` is supported on `POST /api/shorten` only; bulk requests are not idempotent.
+
+## Roadmap
+
+- Email verification and password reset.
+- Analytics rollups or a short cache for large links.
+- Higher worker concurrency and batched writes.
+- A multi-process API (PM2 or cluster) to use more than one CPU core.
+- Continuous integration and a hosted demo.
+
+## Project structure
+
+```
+backend/
+  cache/  config/  controllers/  errors/  middleware/  modules/
+  routes/  services/  utils/  validation/  workers/
+  prisma/  script/  tests/
+frontend/
+  src/  api/  components/  context/  hooks/  pages/  utils/
+scripts/            setup helper and the end-to-end smoke test
+docker-compose.yml  PostgreSQL and Redis for local development
+```
+
+## License
+
+MIT
+
+Built by [Mohamed](https://github.com/MAMADO27) · [Portfolio](https://mamado.vercel.app)
