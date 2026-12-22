@@ -44,6 +44,12 @@ flowchart LR
 
 The backend is layered by responsibility: `routes` and `controllers` (HTTP), `middleware` (HTTP wiring), `validation` (pure validators), `services` (business rules), `cache` (Redis rules), `modules` (database access), `utils` (generic helpers), `errors`, `workers`.
 
+## Documentation
+
+- [Architecture](docs/architecture.md)
+- [API reference](docs/api.md)
+- [Design decisions](docs/decisions.md)
+
 ## Tech stack
 
 | Area | Technology |
